@@ -38,9 +38,16 @@ Why it matters: spilled helpers cannot be filled down, because the spills collid
 cell, so a whole solve chain copies down like an ordinary row, and you still get to build and debug with
 visible spills.
 
-Version: 2026.10.8 Insider, built from CompBot 2026.10.8. Definitions: [CompBot Insider Readme](CompBot%20Insider.xlsm%20README/CompBot%20Insider.xlsm%20README.md).
+Version: 2026.12.1 Insider, built from CompBot 2026.12.1. Definitions: [CompBot Insider Readme](CompBot%20Insider.xlsm%20README/CompBot%20Insider.xlsm%20README.md).
 
-What changed: 2026.10.8 (30 Oct) new Create Data Table From Last Level (CDTL) copies the last level's
+What changed: 2026.12.1 (14 Dec) new Toggle Bonus As Value (TBV) makes Save Answer To Bonus 1 to 5 write the
+answer's value instead of a link (issue #34, thanks to Chien Chi-He for the idea); Run Data Table copies the
+answers after a clean run, ready to paste (issue #35, thanks to Guy Diamant for the idea), and no longer runs
+another level's table when the one you are in has lost a label (issue #38, thanks to Muralidhara Prabhu for
+reporting it); the Case Inputs sheet is a table with Level and question-range slicers (issue #39), and keeps inputs
+that a level's example leaves blank (issue #36, thanks to Fabian Sjöblom for reporting it); Create Level Sheets
+keeps pictures that start above their level's heading (issue #37, thanks to Chien Chi-He for reporting it).
+2026.10.8 (30 Oct) new Create Data Table From Last Level (CDTL) copies the last level's
 calculation beside this level's data table (issue #33); new Grow Bonus Dock (BQG) and Shrink Bonus Dock (BQS)
 set the length of the dock's lines, so a narrow dock no longer cuts the questions off (issue #23, thanks to
 Chien Chi-He for the idea); new Toggle Save Before Run (TSR) makes Run Data Table save your _Solve copy first;

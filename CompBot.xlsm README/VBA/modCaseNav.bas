@@ -264,6 +264,7 @@ Public Sub SaveAnswerToBonus(ByVal lngBonus As Long)
     Dim lngErrNum  As Long
     Dim strErrDesc As String
     Dim varWord    As Variant
+    Dim blnValue   As Boolean
 
     On Error GoTo ErrHandler
 
@@ -342,12 +343,18 @@ Public Sub SaveAnswerToBonus(ByVal lngBonus As Long)
         GoTo Cleanup
     End If
 
-    If rngSrc.Worksheet Is wsTarget Then
+    ' GitHub #34 (Chien Chi-He): with Toggle Bonus As Value on, the answer's value instead of a link, so deleting or
+    ' changing the working later cannot change the bonus. Text keeps its leading apostrophe (#16, the rule Run Data
+    ' Table uses), so "2-5-00" or "41,128" is stored as typed, not converted.
+    blnValue = modSetupSettings.BonusAsValueOn()
+    If blnValue Then
+        rngAns.Value2 = modDataTable.AsStored(rngSrc.Value2)
+    ElseIf rngSrc.Worksheet Is wsTarget Then
         rngAns.Formula2 = "=" & rngSrc.Address(True, True)
     Else
         rngAns.Formula2 = "='" & Replace(rngSrc.Worksheet.Name, "'", "''") & "'!" & rngSrc.Address(True, True)
     End If
-    rngAns.Calculate
+    If Not blnValue Then rngAns.Calculate
 
     ' Going to the answer cell and copying it is the purpose of the command.
     wsTarget.Activate
@@ -357,8 +364,8 @@ Public Sub SaveAnswerToBonus(ByVal lngBonus As Long)
     ' The value itself (.Text shows #### in a narrow column), and the StatusBar rejects long text.
     varShown = rngAns.Value2
     If IsError(varShown) Then strShown = "#error" Else strShown = CStr(varShown)
-    Application.StatusBar = Left$(strLabel & " = " & strShown & " (from " & rngSrc.Worksheet.Name & "!" & _
-                                  rngSrc.Address(False, False) & ") - copied", m_MAX_STATUS)
+    Application.StatusBar = Left$(strLabel & " = " & strShown & " (" & IIf(blnValue, "value ", "") & "from " & _
+                                  rngSrc.Worksheet.Name & "!" & rngSrc.Address(False, False) & ") - copied", m_MAX_STATUS)
 
 Cleanup:
     Exit Sub
@@ -489,7 +496,6 @@ Public Sub LoadLevelInputs(Optional ByVal varLevels As Variant)
     ' --- CONSTANTS (local to function) ---
     Const PROC_NAME     As String = "LoadLevelInputs"
     Const FAILED_PREFIX As String = "LEVEL INPUTS FAILED: "
-    Const HEADER_ROW    As Long = 2     ' CaseInputs' header row (modCaseSetup.DetailedInputs)
     Const IS_IN_LIST    As String = "IsInList_byErikOehm"   ' CompBot lambda: (array, list) -> TRUE/FALSE each
 
     Dim wb          As Workbook
@@ -544,6 +550,8 @@ Public Sub LoadLevelInputs(Optional ByVal varLevels As Variant)
         GoTo Cleanup
     End If
 
+    ' The header row is the row above the table (GitHub #39 moved it from row 2 to below the slicers; a file
+    ' set up before then still has it on row 2, so it is never a fixed row).
     ' The whole CaseInputs table the level names cover: Game in its first column, Level in its
     ' second, then every input column. No names at all: the case's games carry no level (it has
     ' no Level column - Jaq, 2026-10-08: say so, never guess), or CIS has not run.
@@ -599,7 +607,7 @@ Public Sub LoadLevelInputs(Optional ByVal varLevels As Variant)
     '               left out of the inputs and their headers alike, so each header stays over its column.
     strTable = "'" & rngTable.Worksheet.Name & "'!" & rngTable.Address
     strHeaderRow = "'" & rngTable.Worksheet.Name & "'!" & _
-                   rngTable.Worksheet.Cells(HEADER_ROW, rngTable.Column).Resize(1, rngTable.Columns.Count).Address
+                   rngTable.Worksheet.Cells(rngTable.Row - 1, rngTable.Column).Resize(1, rngTable.Columns.Count).Address
     ' The level test uses CompBot's IsInList lambda (Jaq, 2026-10-08), and the command makes sure it
     ' is there: Full Setup Case normally imports it, but not if the lambda import is switched off in
     ' SCS, so a missing copy is added from CompBot first (added only - an existing one is never
@@ -897,6 +905,7 @@ Private Function WorkbookNameExists(ByVal wb As Workbook, ByVal strName As Strin
     On Error GoTo 0
     If Not nmProbe Is Nothing Then WorkbookNameExists = (TypeName(nmProbe.Parent) = "Workbook")
 End Function
+
 
 
 

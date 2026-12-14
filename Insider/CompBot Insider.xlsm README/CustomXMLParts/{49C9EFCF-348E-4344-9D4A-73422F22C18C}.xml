@@ -36,15 +36,6 @@
   </CustomXmlPartIndex>
   <CustomXmlPartIndex>
     <CollectionName>HotkeyCommands</CollectionName>
-    <ItemName>ARROWSHIFT.lambda</ItemName>
-    <ItemDescription/>
-    <ItemType>Text</ItemType>
-    <ItemSubtype/>
-    <LastUpdated>2026-10-09T12:11:51.6277440+00:00</LastUpdated>
-    <CustomXmlPartGuid>{B571487A-B756-47F9-A161-3EF0D733037B}</CustomXmlPartGuid>
-  </CustomXmlPartIndex>
-  <CustomXmlPartIndex>
-    <CollectionName>HotkeyCommands</CollectionName>
     <ItemName>ARROWSHIFT_byEmilieWilliams.lambda</ItemName>
     <ItemDescription/>
     <ItemType>Text</ItemType>
@@ -144,15 +135,6 @@
   </CustomXmlPartIndex>
   <CustomXmlPartIndex>
     <CollectionName>HotkeyCommands</CollectionName>
-    <ItemName>Extract_byJaqKennedy.lambda</ItemName>
-    <ItemDescription/>
-    <ItemType>Text</ItemType>
-    <ItemSubtype/>
-    <LastUpdated>2026-10-09T12:11:51.6433110+00:00</LastUpdated>
-    <CustomXmlPartGuid>{0E5E5368-B740-4F83-9273-A72709A2F837}</CustomXmlPartGuid>
-  </CustomXmlPartIndex>
-  <CustomXmlPartIndex>
-    <CollectionName>HotkeyCommands</CollectionName>
     <ItemName>FilterArray_byErikOehm.lambda</ItemName>
     <ItemDescription/>
     <ItemType>Text</ItemType>
@@ -177,24 +159,6 @@
     <ItemSubtype/>
     <LastUpdated>2026-10-09T12:11:51.6483156+00:00</LastUpdated>
     <CustomXmlPartGuid>{5A85A277-A60E-4F49-B25C-A0902D98B2C4}</CustomXmlPartGuid>
-  </CustomXmlPartIndex>
-  <CustomXmlPartIndex>
-    <CollectionName>HotkeyCommands</CollectionName>
-    <ItemName>GetAddress.lambda</ItemName>
-    <ItemDescription/>
-    <ItemType>Text</ItemType>
-    <ItemSubtype/>
-    <LastUpdated>2026-10-09T12:11:51.6503176+00:00</LastUpdated>
-    <CustomXmlPartGuid>{5B7C04E4-F910-4392-8BD2-B9FC27E31B70}</CustomXmlPartGuid>
-  </CustomXmlPartIndex>
-  <CustomXmlPartIndex>
-    <CollectionName>HotkeyCommands</CollectionName>
-    <ItemName>GetAddressesByLookup.lambda</ItemName>
-    <ItemDescription/>
-    <ItemType>Text</ItemType>
-    <ItemSubtype/>
-    <LastUpdated>2026-10-09T12:11:51.6528219+00:00</LastUpdated>
-    <CustomXmlPartGuid>{6A267448-6CA9-4A07-8847-22FD41B762C1}</CustomXmlPartGuid>
   </CustomXmlPartIndex>
   <CustomXmlPartIndex>
     <CollectionName>HotkeyCommands</CollectionName>
@@ -327,7 +291,7 @@
     <ItemName>HotkeyCommands</ItemName>
     <ItemDescription/>
     <ItemType>JSON</ItemType>
-    <LastUpdated>2026-10-30T11:29:50.3210334+00:00</LastUpdated>
-    <CustomXmlPartGuid>{881E1B76-E152-48FD-8041-B27E778FFBC8}</CustomXmlPartGuid>
+    <LastUpdated>2026-12-14T17:47:09.7886618+00:00</LastUpdated>
+    <CustomXmlPartGuid>{87A47CF1-12D2-4268-9745-C80CA1C06AEF}</CustomXmlPartGuid>
   </CustomXmlPartIndex>
 </writeIndexDataTable>

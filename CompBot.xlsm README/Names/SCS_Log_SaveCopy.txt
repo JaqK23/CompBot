@@ -1,1 +1,1 @@
-SCS_Log_SaveCopy ='Setup Settings'!$C$41:$G$41
+SCS_Log_SaveCopy ='Setup Settings'!$C$42:$G$42

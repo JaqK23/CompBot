@@ -1,1 +1,1 @@
-SCS_ImportCompBot ='Setup Settings'!$C$20
+SCS_ImportCompBot ='Setup Settings'!$C$21

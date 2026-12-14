@@ -1455,47 +1455,48 @@
   <NamedRange ss:Name="RunningTotal_byJaqKennedy"
    ss:RefersTo="=LAMBDA(values,[ResetFlags],[ResetTo],[StopAt],[Cap],[IncFlaggedVal],LET(v,TOCOL(values),n,ROWS(v),f,IF(ISOMITTED(ResetFlags),SEQUENCE(n)*0,IFERROR(--TOCOL(ResetFlags),0)),r,IF(ISOMITTED(ResetTo),0,IF(ResetTo=&quot;&quot;,0,ResetTo)),h,IF(ISOMITTED(StopAt),FALSE,StopAt&lt;&gt;&quot;&quot;),s,IF(h,StopAt,0),cp,IF(ISOMITTED(Cap),1,IF(Cap=&quot;&quot;,1,Cap)),inc,IF(ISOMITTED(IncFlaggedVal),1,IF(IncFlaggedVal=&quot;&quot;,1,IncFlaggedVal)),SCAN(0,SEQUENCE(n),LAMBDA(acc,i,LET(x,INDEX(v,i),fl,IFERROR(INDEX(f,i),0)=1,t,IF(fl,r+IF(inc,x,0),IF(AND(h,acc&gt;=s),acc,acc+x)),IF(AND(h,t&gt;=s),IF(cp,s,t),t))))))"/>
   <NamedRange ss:Name="SCS_Backup" ss:RefersTo="='Setup Settings'!R12C2"/>
+  <NamedRange ss:Name="SCS_CaseInputsSlicers" ss:RefersTo="='Setup Settings'!R17C2"/>
   <NamedRange ss:Name="SCS_CreateBonusSheet" ss:RefersTo="='Setup Settings'!R15C2"/>
   <NamedRange ss:Name="SCS_CreateCaseInputsSheet"
    ss:RefersTo="='Setup Settings'!R16C2"/>
   <NamedRange ss:Name="SCS_CreateLevelSheets" ss:RefersTo="='Setup Settings'!R14C2"/>
-  <NamedRange ss:Name="SCS_ImportCompBot" ss:RefersTo="='Setup Settings'!R20C2"/>
-  <NamedRange ss:Name="SCS_ImportLibrary" ss:RefersTo="='Setup Settings'!R19C2"/>
-  <NamedRange ss:Name="SCS_LambdaWinner" ss:RefersTo="='Setup Settings'!R21C2"/>
-  <NamedRange ss:Name="SCS_LevelSummary" ss:RefersTo="='Setup Settings'!R17C2"/>
-  <NamedRange ss:Name="SCS_LibraryFile" ss:RefersTo="='Setup Settings'!R25C2"/>
-  <NamedRange ss:Name="SCS_LibraryPath" ss:RefersTo="='Setup Settings'!R26C2"/>
-  <NamedRange ss:Name="SCS_Log_Backup" ss:RefersTo="='Setup Settings'!R42C2:R42C6"/>
+  <NamedRange ss:Name="SCS_ImportCompBot" ss:RefersTo="='Setup Settings'!R21C2"/>
+  <NamedRange ss:Name="SCS_ImportLibrary" ss:RefersTo="='Setup Settings'!R20C2"/>
+  <NamedRange ss:Name="SCS_LambdaWinner" ss:RefersTo="='Setup Settings'!R22C2"/>
+  <NamedRange ss:Name="SCS_LevelSummary" ss:RefersTo="='Setup Settings'!R18C2"/>
+  <NamedRange ss:Name="SCS_LibraryFile" ss:RefersTo="='Setup Settings'!R26C2"/>
+  <NamedRange ss:Name="SCS_LibraryPath" ss:RefersTo="='Setup Settings'!R27C2"/>
+  <NamedRange ss:Name="SCS_Log_Backup" ss:RefersTo="='Setup Settings'!R43C2:R43C6"/>
   <NamedRange ss:Name="SCS_Log_CalcRestore"
-   ss:RefersTo="='Setup Settings'!R52C2:R52C6"/>
+   ss:RefersTo="='Setup Settings'!R53C2:R53C6"/>
   <NamedRange ss:Name="SCS_Log_CreateBonusSheet"
-   ss:RefersTo="='Setup Settings'!R45C2:R45C6"/>
-  <NamedRange ss:Name="SCS_Log_CreateCaseInputsSheet"
    ss:RefersTo="='Setup Settings'!R46C2:R46C6"/>
-  <NamedRange ss:Name="SCS_Log_CreateLevelSheets"
-   ss:RefersTo="='Setup Settings'!R44C2:R44C6"/>
-  <NamedRange ss:Name="SCS_Log_Env" ss:RefersTo="='Setup Settings'!R40C2:R40C6"/>
-  <NamedRange ss:Name="SCS_Log_ImportCompBot"
+  <NamedRange ss:Name="SCS_Log_CreateCaseInputsSheet"
    ss:RefersTo="='Setup Settings'!R47C2:R47C6"/>
-  <NamedRange ss:Name="SCS_Log_ImportLibrary"
+  <NamedRange ss:Name="SCS_Log_CreateLevelSheets"
+   ss:RefersTo="='Setup Settings'!R45C2:R45C6"/>
+  <NamedRange ss:Name="SCS_Log_Env" ss:RefersTo="='Setup Settings'!R41C2:R41C6"/>
+  <NamedRange ss:Name="SCS_Log_ImportCompBot"
    ss:RefersTo="='Setup Settings'!R48C2:R48C6"/>
-  <NamedRange ss:Name="SCS_Log_LandCase"
+  <NamedRange ss:Name="SCS_Log_ImportLibrary"
    ss:RefersTo="='Setup Settings'!R49C2:R49C6"/>
-  <NamedRange ss:Name="SCS_Log_LevelSummary"
+  <NamedRange ss:Name="SCS_Log_LandCase"
    ss:RefersTo="='Setup Settings'!R50C2:R50C6"/>
-  <NamedRange ss:Name="SCS_Log_NameAllUsedRanges"
-   ss:RefersTo="='Setup Settings'!R43C2:R43C6"/>
-  <NamedRange ss:Name="SCS_Log_OpenBonusDock"
+  <NamedRange ss:Name="SCS_Log_LevelSummary"
    ss:RefersTo="='Setup Settings'!R51C2:R51C6"/>
+  <NamedRange ss:Name="SCS_Log_NameAllUsedRanges"
+   ss:RefersTo="='Setup Settings'!R44C2:R44C6"/>
+  <NamedRange ss:Name="SCS_Log_OpenBonusDock"
+   ss:RefersTo="='Setup Settings'!R52C2:R52C6"/>
   <NamedRange ss:Name="SCS_Log_SaveCopy"
-   ss:RefersTo="='Setup Settings'!R41C2:R41C6"/>
-  <NamedRange ss:Name="SCS_Log_Total" ss:RefersTo="='Setup Settings'!R53C2:R53C6"/>
-  <NamedRange ss:Name="SCS_ManualCalc" ss:RefersTo="='Setup Settings'!R22C2"/>
+   ss:RefersTo="='Setup Settings'!R42C2:R42C6"/>
+  <NamedRange ss:Name="SCS_Log_Total" ss:RefersTo="='Setup Settings'!R54C2:R54C6"/>
+  <NamedRange ss:Name="SCS_ManualCalc" ss:RefersTo="='Setup Settings'!R23C2"/>
   <NamedRange ss:Name="SCS_NameAllUsedRanges" ss:RefersTo="='Setup Settings'!R13C2"/>
-  <NamedRange ss:Name="SCS_OpenBonusDock" ss:RefersTo="='Setup Settings'!R18C2"/>
+  <NamedRange ss:Name="SCS_OpenBonusDock" ss:RefersTo="='Setup Settings'!R19C2"/>
   <NamedRange ss:Name="SCS_SaveCopy" ss:RefersTo="='Setup Settings'!R11C2"/>
-  <NamedRange ss:Name="SCS_SolveFolder" ss:RefersTo="='Setup Settings'!R27C2"/>
-  <NamedRange ss:Name="SCS_SolvePath" ss:RefersTo="='Setup Settings'!R28C2"/>
+  <NamedRange ss:Name="SCS_SolveFolder" ss:RefersTo="='Setup Settings'!R28C2"/>
+  <NamedRange ss:Name="SCS_SolvePath" ss:RefersTo="='Setup Settings'!R29C2"/>
   <NamedRange ss:Name="SplitText_byHadynWiseman"
    ss:RefersTo="=LAMBDA(Text,[Groups],[Overlap],LET(t,CONCAT(Text),_groups,MAX(Groups,1),IF(Overlap,MID(t,SEQUENCE(LEN(t)-_groups+1),_groups),IF(ISOMITTED(Groups),TOCOL(REGEXEXTRACT(t,&quot;\X&quot;,1)),MID(t,SEQUENCE(ROUNDUP(LEN(t)/_groups,0),,,_groups),_groups)))))"/>
   <NamedRange ss:Name="TSPGreedy_byHadynWiseman"
@@ -1512,7 +1513,7 @@
    ss:RefersTo="=LAMBDA(cell,[sheetname],LET(_a,ADDRESS(ROW(cell),COLUMN(cell),4,TRUE),IF(ISOMITTED(sheetname),_a,&quot;'&quot;&amp;sheetname&amp;&quot;'!&quot;&amp;_a)))"/>
  </Names>
  <Worksheet ss:Name="Setup Settings">
-  <Table ss:ExpandedColumnCount="21" ss:ExpandedRowCount="53"
+  <Table ss:ExpandedColumnCount="21" ss:ExpandedRowCount="54"
    ss:DefaultColumnWidth="90" ss:DefaultRowHeight="19.5">
    <Column ss:AutoFitWidth="0" ss:Width="240.75"/>
    <Column ss:Width="219"/>
@@ -1639,6 +1640,12 @@
     <Cell ss:Index="4" ss:StyleID="s18"><Data ss:Type="String">The inputs on a sheet of their own (CIS).</Data></Cell>
    </Row>
    <Row ss:AutoFitHeight="0">
+    <Cell ss:StyleID="s39"><Data ss:Type="String">Add slicers to the Case inputs sheet</Data></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="Boolean">1</Data><NamedCell
+      ss:Name="SCS_CaseInputsSlicers"/></Cell>
+    <Cell ss:Index="4" ss:StyleID="s18"><Data ss:Type="String">Level and Games (blocks of ten) slicers above the inputs, and any input with only a few values. Untick to leave them out; the inputs keep their filter arrows.</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0">
     <Cell ss:StyleID="s39"><Data ss:Type="String">Add the Dr. Kazza level table</Data></Cell>
     <Cell ss:StyleID="s44"><Data ss:Type="Boolean">1</Data><NamedCell
       ss:Name="SCS_LevelSummary"/></Cell>
@@ -1755,7 +1762,7 @@
     <Cell ss:StyleID="s45"><Data ss:Type="Boolean">0</Data></Cell>
     <Cell ss:Index="4" ss:StyleID="s18"><Data ss:Type="String">Re-set it with Set Solve Folder (SSF): this machine's folders will differ.</Data></Cell>
    </Row>
-   <Row ss:Index="37" ss:AutoFitHeight="0" ss:Height="27">
+   <Row ss:Index="38" ss:AutoFitHeight="0" ss:Height="27">
     <Cell ss:StyleID="s73"><Data ss:Type="String">Setup log: last Full Setup Case run</Data></Cell>
     <Cell ss:StyleID="s74"/>
     <Cell ss:StyleID="s74"/>
@@ -1798,9 +1805,9 @@
       ss:Name="SCS_Log_Env"/></Cell>
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_Env"/></Cell>
     <Cell ss:StyleID="s59"><NamedCell ss:Name="SCS_Log_Env"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:12.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:27.000</Data><NamedCell
       ss:Name="SCS_Log_Env"/></Cell>
-    <Cell ss:StyleID="s61"><Data ss:Type="String">Unprotected (no password): Case. | Excel 16.0 build 20618 64-bit | calc Automatic (manual during setup: off) | other workbooks open: 2 (+1 hidden), recalc before save on, 12 calc threads | CompBot: local, open for editing | case: local, AutoSave off </Data><NamedCell
+    <Cell ss:StyleID="s61"><Data ss:Type="String">Still protected (password): Case. | Excel 16.0 build 20808 64-bit | calc Automatic (manual during setup: off) | other workbooks open: 2 (+1 hidden), recalc before save on, 12 calc threads | CompBot: local, open for editing | case: local, AutoSave off</Data><NamedCell
       ss:Name="SCS_Log_Env"/></Cell>
     <Cell ss:StyleID="s58"/>
     <Cell ss:StyleID="s58"/>
@@ -1819,7 +1826,7 @@
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_SaveCopy"/></Cell>
     <Cell ss:StyleID="s59"><Data ss:Type="Number">0.2</Data><NamedCell
       ss:Name="SCS_Log_SaveCopy"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:12.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:27.000</Data><NamedCell
       ss:Name="SCS_Log_SaveCopy"/></Cell>
     <Cell ss:StyleID="s61"><Data ss:Type="String">Successful</Data><NamedCell
       ss:Name="SCS_Log_SaveCopy"/></Cell>
@@ -1840,7 +1847,7 @@
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_Backup"/></Cell>
     <Cell ss:StyleID="s59"><Data ss:Type="Number">0.2</Data><NamedCell
       ss:Name="SCS_Log_Backup"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:12.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:27.000</Data><NamedCell
       ss:Name="SCS_Log_Backup"/></Cell>
     <Cell ss:StyleID="s61"><Data ss:Type="String">Successful</Data><NamedCell
       ss:Name="SCS_Log_Backup"/></Cell>
@@ -1861,7 +1868,7 @@
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_NameAllUsedRanges"/></Cell>
     <Cell ss:StyleID="s59"><Data ss:Type="Number">0</Data><NamedCell
       ss:Name="SCS_Log_NameAllUsedRanges"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:12.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:28.000</Data><NamedCell
       ss:Name="SCS_Log_NameAllUsedRanges"/></Cell>
     <Cell ss:StyleID="s61"><Data ss:Type="String">Successful</Data><NamedCell
       ss:Name="SCS_Log_NameAllUsedRanges"/></Cell>
@@ -1880,9 +1887,9 @@
     <Cell ss:StyleID="s57"><Data ss:Type="String">PASS</Data><NamedCell
       ss:Name="SCS_Log_CreateLevelSheets"/></Cell>
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_CreateLevelSheets"/></Cell>
-    <Cell ss:StyleID="s59"><Data ss:Type="Number">1.8</Data><NamedCell
+    <Cell ss:StyleID="s59"><Data ss:Type="Number">1.6</Data><NamedCell
       ss:Name="SCS_Log_CreateLevelSheets"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:14.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:29.000</Data><NamedCell
       ss:Name="SCS_Log_CreateLevelSheets"/></Cell>
     <Cell ss:StyleID="s61"><Data ss:Type="String">Successful</Data><NamedCell
       ss:Name="SCS_Log_CreateLevelSheets"/></Cell>
@@ -1901,9 +1908,9 @@
     <Cell ss:StyleID="s57"><Data ss:Type="String">PASS</Data><NamedCell
       ss:Name="SCS_Log_CreateBonusSheet"/></Cell>
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_CreateBonusSheet"/></Cell>
-    <Cell ss:StyleID="s59"><Data ss:Type="Number">0.2</Data><NamedCell
+    <Cell ss:StyleID="s59"><Data ss:Type="Number">0.1</Data><NamedCell
       ss:Name="SCS_Log_CreateBonusSheet"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:14.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:29.000</Data><NamedCell
       ss:Name="SCS_Log_CreateBonusSheet"/></Cell>
     <Cell ss:StyleID="s61"><Data ss:Type="String">Successful</Data><NamedCell
       ss:Name="SCS_Log_CreateBonusSheet"/></Cell>
@@ -1919,14 +1926,14 @@
    </Row>
    <Row>
     <Cell ss:StyleID="s63"><Data ss:Type="String">Create the Case inputs sheet</Data></Cell>
-    <Cell ss:StyleID="s57"><Data ss:Type="String">PASS</Data><NamedCell
+    <Cell ss:StyleID="s57"><Data ss:Type="String">FAIL</Data><NamedCell
       ss:Name="SCS_Log_CreateCaseInputsSheet"/></Cell>
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_CreateCaseInputsSheet"/></Cell>
-    <Cell ss:StyleID="s59"><Data ss:Type="Number">0.2</Data><NamedCell
+    <Cell ss:StyleID="s59"><Data ss:Type="Number">0.1</Data><NamedCell
       ss:Name="SCS_Log_CreateCaseInputsSheet"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:14.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:29.000</Data><NamedCell
       ss:Name="SCS_Log_CreateCaseInputsSheet"/></Cell>
-    <Cell ss:StyleID="s61"><Data ss:Type="String">Successful</Data><NamedCell
+    <Cell ss:StyleID="s61"><Data ss:Type="String">-2147220990: sheet 'Case' is protected with a password: unprotect it, then run again</Data><NamedCell
       ss:Name="SCS_Log_CreateCaseInputsSheet"/></Cell>
     <Cell ss:StyleID="s58"/>
     <Cell ss:StyleID="s58"/>
@@ -1945,7 +1952,7 @@
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_ImportCompBot"/></Cell>
     <Cell ss:StyleID="s59"><Data ss:Type="Number">0.7</Data><NamedCell
       ss:Name="SCS_Log_ImportCompBot"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:15.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:30.000</Data><NamedCell
       ss:Name="SCS_Log_ImportCompBot"/></Cell>
     <Cell ss:StyleID="s61"><Data ss:Type="String">86 added, 0 updated.</Data><NamedCell
       ss:Name="SCS_Log_ImportCompBot"/></Cell>
@@ -1966,7 +1973,7 @@
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_ImportLibrary"/></Cell>
     <Cell ss:StyleID="s59"><Data ss:Type="Number">0</Data><NamedCell
       ss:Name="SCS_Log_ImportLibrary"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:15.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:30.000</Data><NamedCell
       ss:Name="SCS_Log_ImportLibrary"/></Cell>
     <Cell ss:StyleID="s61"><Data ss:Type="String">no library set (Set Lambda Library, SLL)</Data><NamedCell
       ss:Name="SCS_Log_ImportLibrary"/></Cell>
@@ -1987,7 +1994,7 @@
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_LandCase"/></Cell>
     <Cell ss:StyleID="s59"><Data ss:Type="Number">0</Data><NamedCell
       ss:Name="SCS_Log_LandCase"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:15.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:30.000</Data><NamedCell
       ss:Name="SCS_Log_LandCase"/></Cell>
     <Cell ss:StyleID="s61"><Data ss:Type="String">back on L01, else the case sheet</Data><NamedCell
       ss:Name="SCS_Log_LandCase"/></Cell>
@@ -2003,14 +2010,14 @@
    </Row>
    <Row>
     <Cell ss:StyleID="s63"><Data ss:Type="String">Add the Dr. Kazza level table</Data></Cell>
-    <Cell ss:StyleID="s57"><Data ss:Type="String">PASS</Data><NamedCell
+    <Cell ss:StyleID="s57"><Data ss:Type="String">FAIL</Data><NamedCell
       ss:Name="SCS_Log_LevelSummary"/></Cell>
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_LevelSummary"/></Cell>
-    <Cell ss:StyleID="s59"><Data ss:Type="Number">0.1</Data><NamedCell
+    <Cell ss:StyleID="s59"><Data ss:Type="Number">0</Data><NamedCell
       ss:Name="SCS_Log_LevelSummary"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:15.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:30.000</Data><NamedCell
       ss:Name="SCS_Log_LevelSummary"/></Cell>
-    <Cell ss:StyleID="s61"><Data ss:Type="String">Successful</Data><NamedCell
+    <Cell ss:StyleID="s61"><Data ss:Type="String">-2147220990: sheet 'Case' is protected with a password: unprotect it, then run again</Data><NamedCell
       ss:Name="SCS_Log_LevelSummary"/></Cell>
     <Cell ss:StyleID="s58"/>
     <Cell ss:StyleID="s58"/>
@@ -2029,7 +2036,7 @@
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_OpenBonusDock"/></Cell>
     <Cell ss:StyleID="s59"><Data ss:Type="Number">0.4</Data><NamedCell
       ss:Name="SCS_Log_OpenBonusDock"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:16.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:30.000</Data><NamedCell
       ss:Name="SCS_Log_OpenBonusDock"/></Cell>
     <Cell ss:StyleID="s61"><Data ss:Type="String">Successful</Data><NamedCell
       ss:Name="SCS_Log_OpenBonusDock"/></Cell>
@@ -2050,7 +2057,7 @@
     <Cell ss:StyleID="s58"><NamedCell ss:Name="SCS_Log_CalcRestore"/></Cell>
     <Cell ss:StyleID="s59"><Data ss:Type="Number">0</Data><NamedCell
       ss:Name="SCS_Log_CalcRestore"/></Cell>
-    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-10-30T10:39:16.000</Data><NamedCell
+    <Cell ss:StyleID="s60"><Data ss:Type="DateTime">2026-12-13T18:02:30.000</Data><NamedCell
       ss:Name="SCS_Log_CalcRestore"/></Cell>
     <Cell ss:StyleID="s61"><Data ss:Type="String">unticked above: calculation was left as it was</Data><NamedCell
       ss:Name="SCS_Log_CalcRestore"/></Cell>
@@ -2066,14 +2073,14 @@
    </Row>
    <Row>
     <Cell ss:StyleID="s64"><Data ss:Type="String">Whole setup</Data></Cell>
-    <Cell ss:StyleID="s65"><Data ss:Type="String">PASS</Data><NamedCell
+    <Cell ss:StyleID="s65"><Data ss:Type="String">FAIL</Data><NamedCell
       ss:Name="SCS_Log_Total"/></Cell>
     <Cell ss:StyleID="s66"><NamedCell ss:Name="SCS_Log_Total"/></Cell>
-    <Cell ss:StyleID="s67"><Data ss:Type="Number">3.9</Data><NamedCell
+    <Cell ss:StyleID="s67"><Data ss:Type="Number">3.4</Data><NamedCell
       ss:Name="SCS_Log_Total"/></Cell>
-    <Cell ss:StyleID="s68"><Data ss:Type="DateTime">2026-10-30T10:39:16.000</Data><NamedCell
+    <Cell ss:StyleID="s68"><Data ss:Type="DateTime">2026-12-13T18:02:30.000</Data><NamedCell
       ss:Name="SCS_Log_Total"/></Cell>
-    <Cell ss:StyleID="s69"><Data ss:Type="String">Setup 3.9 s: slowest Create the level sheets 1.8 s</Data><NamedCell
+    <Cell ss:StyleID="s69"><Data ss:Type="String">Setup 3.4 s: slowest Create the level sheets 1.6 s</Data><NamedCell
       ss:Name="SCS_Log_Total"/></Cell>
     <Cell ss:StyleID="s66"/>
     <Cell ss:StyleID="s66"/>

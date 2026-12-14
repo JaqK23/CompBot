@@ -1267,7 +1267,7 @@
     },
     {
       "Name": "Save Answer To Bonus 1",
-      "Description": "Links the active cell (any sheet) into the Bonus 1 answer cell, goes there and copies it for the submission site.",
+      "Description": "Links the active cell (any sheet) into the Bonus 1 answer cell (or its value: TBV), goes there and copies it for the submission site.",
       "Type": "VBAMacroCommand",
       "UserContextFilter": "ExcelSelectionIsSingleCell",
       "Note": "Target: sheet B if it has the bonus (Case links to it), else the sheet with 'Bonus Questions'; the MEWC green cell on the 'Bonus 1' row. Writes a live link, selects the answer cell, copies it, reports on the StatusBar. Writes nothing if the row or green cell is missing. Promoted from A-ZTraining 2026-09-24 (A-ZTraining keeps its own copy).",
@@ -1281,7 +1281,7 @@
     },
     {
       "Name": "Save Answer To Bonus 2",
-      "Description": "Links the active cell (any sheet) into the Bonus 2 answer cell, goes there and copies it for the submission site.",
+      "Description": "Links the active cell (any sheet) into the Bonus 2 answer cell (or its value: TBV), goes there and copies it for the submission site.",
       "Type": "VBAMacroCommand",
       "UserContextFilter": "ExcelSelectionIsSingleCell",
       "Note": "See Save Answer To Bonus 1.",
@@ -1295,7 +1295,7 @@
     },
     {
       "Name": "Save Answer To Bonus 3",
-      "Description": "Links the active cell (any sheet) into the Bonus 3 answer cell, goes there and copies it for the submission site.",
+      "Description": "Links the active cell (any sheet) into the Bonus 3 answer cell (or its value: TBV), goes there and copies it for the submission site.",
       "Type": "VBAMacroCommand",
       "UserContextFilter": "ExcelSelectionIsSingleCell",
       "Note": "See Save Answer To Bonus 1.",
@@ -1309,7 +1309,7 @@
     },
     {
       "Name": "Save Answer To Bonus 4",
-      "Description": "Links the active cell (any sheet) into the Bonus 4 answer cell, goes there and copies it for the submission site.",
+      "Description": "Links the active cell (any sheet) into the Bonus 4 answer cell (or its value: TBV), goes there and copies it for the submission site.",
       "Type": "VBAMacroCommand",
       "UserContextFilter": "ExcelSelectionIsSingleCell",
       "Note": "See Save Answer To Bonus 1.",
@@ -1323,7 +1323,7 @@
     },
     {
       "Name": "Save Answer To Bonus 5",
-      "Description": "Links the active cell (any sheet) into the Bonus 5 answer cell, goes there and copies it for the submission site.",
+      "Description": "Links the active cell (any sheet) into the Bonus 5 answer cell (or its value: TBV), goes there and copies it for the submission site.",
       "Type": "VBAMacroCommand",
       "UserContextFilter": "ExcelSelectionIsSingleCell",
       "Note": "See Save Answer To Bonus 1.",
@@ -1558,6 +1558,13 @@
       "FormulaDependencies": [
         "MM_byHaDang.lambda"
       ]
+    },
+    {
+      "Name": "Toggle Bonus As Value",
+      "Description": "Switches Save Answer To Bonus 1-5 between a link to the answer cell and its value",
+      "Type": "VBAMacroCommand",
+      "Note": "Off by default: B1-B5 link the bonus answer cell to the active cell, as before. On: they write the active cell's value instead, so later changes to the working, or deleting the cell, cannot change the bonus. Text answers stay text (leading apostrophe, as Run Data Table). The status bar says which it now is, and B1-B5 say 'value from' when on. A per-user Windows setting, NOT inside CompBot, so it survives every update and works with CompBot read-only. Added 2026-12-13 (GitHub #34, Chien Chi-He).",
+      "MacroExpression": "modSetupSettings.ToggleBonusAsValue()"
     },
     {
       "Name": "Toggle Calculation Mode",

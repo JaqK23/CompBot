@@ -42,6 +42,9 @@ Private Const m_REG_SOLVE_KEY       As String = "SolveFolder"
 ' Run Data Table's save first (Toggle Save Before Run). In the registry so the toggle never has to save CompBot, works
 ' on a read-only CompBot and survives an update.
 Private Const m_REG_SAVE_KEY        As String = "SaveBeforeRun"
+' Save Answer To Bonus 1-5 writes the answer's value instead of a link (Toggle Bonus As Value, GitHub #34), kept the
+' same way. Not set = link, as before.
+Private Const m_REG_BONUS_KEY       As String = "BonusAsValue"
 ' The bonus dock's line length (Grow / Shrink Bonus Dock, GitHub #23), kept the same way.
 Private Const m_REG_DOCK_KEY        As String = "DockWidth"
 Private Const m_DOCK_WIDTH_DEFAULT  As Long = 60     ' fits the width the dock opens at
@@ -67,13 +70,14 @@ Private m_blnLoading                As Boolean       ' the sheet is being filled
 '          new named cell on the sheet.
 Private Function SettingKeys() As Variant
     SettingKeys = Array("SaveCopy", "Backup", "NameAllUsedRanges", "CreateLevelSheets", "CreateBonusSheet", _
-                        "CreateCaseInputsSheet", "LevelSummary", "OpenBonusDock", "ImportLibrary", "ImportCompBot", _
-                        m_WINNER_KEY, m_MANUAL_KEY)
+                        "CreateCaseInputsSheet", "CaseInputsSlicers", "LevelSummary", "OpenBonusDock", "ImportLibrary", _
+                        "ImportCompBot", m_WINNER_KEY, m_MANUAL_KEY)
 End Function
 
 
 ' Purpose: True unless the user has switched this step off. Never raises: a missing or unreadable
-'          setting is the default, Yes.
+'          setting is the default, Yes. Also "CaseInputsSlicers" (GitHub #39), not a step of its own: the slicers
+'          Create Case Inputs Sheet adds above its table.
 Public Function SetupStepOn(ByVal strKey As String) As Boolean
     SetupStepOn = (StrComp(ReadSetting(strKey), m_NO, vbTextCompare) <> 0)
 End Function
@@ -258,6 +262,53 @@ ErrHandler:
     If m_DEBUG_MODE Then Stop: Resume
     LogError PROC_NAME, Err.Number, Err.Description
     strStatus = "TOGGLE SAVE BEFORE RUN FAILED: " & Err.Description & " (see " & LogLocation() & ")."
+    Resume Cleanup
+End Sub
+
+
+' Purpose: True only when the user has switched Save Answer To Bonus 1-5 to values (GitHub #34). Never raises: not
+'          set is No, the link.
+Public Function BonusAsValueOn() As Boolean
+    On Error Resume Next                          ' narrow: a missing registry key is simply "not set"
+    BonusAsValueOn = (StrComp(GetSetting(m_REG_APP, m_REG_SECTION, m_REG_BONUS_KEY, m_NO), m_YES, vbTextCompare) = 0)
+    On Error GoTo 0
+End Function
+
+
+'--------------------------------------------< OA Robot >--------------------------------------------
+' Command Name:           Toggle Bonus As Value
+' Description:            Switches Save Answer To Bonus 1-5 between a link to the answer cell and its value
+' Macro Expression:       modSetupSettings.ToggleBonusAsValue()
+' Generated:              2026-12-13 (GitHub #34)
+'----------------------------------------------------------------------------------------------------
+' Purpose: Save Answer To Bonus 1-5 (B1-B5) links the bonus answer cell to the active cell. A link changes or breaks when
+'          the working changes or the cell is deleted (Chien Chi-He, GitHub #34), so this switches them to write the
+'          value instead. Off (link) until the user switches it on. The status bar says which it now is.
+Public Sub ToggleBonusAsValue()
+
+    ' --- CONSTANTS (local to function) ---
+    Const PROC_NAME As String = "ToggleBonusAsValue"
+
+    Dim strStatus   As String
+
+    On Error GoTo ErrHandler
+
+    If BonusAsValueOn() Then
+        SaveSetting m_REG_APP, m_REG_SECTION, m_REG_BONUS_KEY, m_NO
+        strStatus = "Toggle Bonus As Value: OFF. Save Answer To Bonus 1-5 links the bonus to the answer cell."
+    Else
+        SaveSetting m_REG_APP, m_REG_SECTION, m_REG_BONUS_KEY, m_YES
+        strStatus = "Toggle Bonus As Value: ON. Save Answer To Bonus 1-5 writes the answer's value, not a link."
+    End If
+
+Cleanup:
+    Application.StatusBar = Left$(strStatus, m_MAX_STATUS)
+    Exit Sub
+
+ErrHandler:
+    If m_DEBUG_MODE Then Stop: Resume
+    LogError PROC_NAME, Err.Number, Err.Description
+    strStatus = "TOGGLE BONUS AS VALUE FAILED: " & Err.Description & " (see " & LogLocation() & ")."
     Resume Cleanup
 End Sub
 
@@ -576,6 +627,7 @@ Private Function SettingsSheet() As Worksheet
         End If
     Next wsItem
 End Function
+
 
 
 

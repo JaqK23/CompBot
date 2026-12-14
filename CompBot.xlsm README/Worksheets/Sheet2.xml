@@ -1199,7 +1199,7 @@
    ss:RefersTo="=LAMBDA(cell,[sheetname],LET(_a,ADDRESS(ROW(cell),COLUMN(cell),4,TRUE),IF(ISOMITTED(sheetname),_a,&quot;'&quot;&amp;sheetname&amp;&quot;'!&quot;&amp;_a)))"/>
  </Names>
  <Worksheet ss:Name="Info_Commands">
-  <Table ss:ExpandedColumnCount="9" ss:ExpandedRowCount="118"
+  <Table ss:ExpandedColumnCount="9" ss:ExpandedRowCount="119"
    ss:DefaultColumnWidth="90" ss:DefaultRowHeight="19.5">
    <Column ss:StyleID="s32" ss:Width="297.75"/>
    <Column ss:StyleID="s32" ss:AutoFitWidth="0" ss:Width="173.25"/>
@@ -1253,7 +1253,7 @@
     <Cell ss:StyleID="s29"/>
    </Row>
    <Row>
-    <Cell ss:Formula="=ROWS(#REF!)"><Data ss:Type="Number">111</Data></Cell>
+    <Cell ss:Formula="=ROWS(#REF!)"><Data ss:Type="Number">112</Data></Cell>
    </Row>
    <Row>
     <Cell><Data ss:Type="String">Name</Data></Cell>
@@ -1287,7 +1287,7 @@
     <Cell><Data ss:Type="String">BU</Data></Cell>
     <Cell ss:StyleID="s33"><Data ss:Type="String">Erik Oehm (MEWC Robot: Backup All Sheets)</Data></Cell>
    </Row>
-   <Row ss:Height="58.5">
+   <Row ss:Height="39">
     <Cell ss:StyleID="s33"><Data ss:Type="String">Clear Bonus From Dock</Data></Cell>
     <Cell><Data ss:Type="String">Jaq Kennedy</Data></Cell>
     <Cell ss:StyleID="s33"><Data ss:Type="String">Hides one bonus from the dock by hand (type 2, B4, B or Bonus 2)</Data></Cell>
@@ -1348,7 +1348,7 @@
     <Cell><Data ss:Type="String">WDT, DT</Data></Cell>
     <Cell ss:StyleID="s33"><Data ss:Type="String">Jaq Kennedy</Data></Cell>
    </Row>
-   <Row ss:Height="97.5">
+   <Row ss:Height="78">
     <Cell ss:StyleID="s33"><Data ss:Type="String">Copy Map And Fill From Legend</Data></Cell>
     <Cell><Data ss:Type="String">Jaq Kennedy</Data></Cell>
     <Cell ss:StyleID="s33"><Data ss:Type="String">Copy a color-coded map sheet: stand on a colored legend cell; copies the sheet and fills every map cell on the copy with its color's legend value (white is never a key); each named range on the sheet gets a clr_ twin on the copy</Data></Cell>
@@ -1867,7 +1867,7 @@
    <Row ss:Height="78">
     <Cell ss:StyleID="s33"><Data ss:Type="String">Save Answer To Bonus 1</Data></Cell>
     <Cell><Data ss:Type="String">Jaq Kennedy</Data></Cell>
-    <Cell ss:StyleID="s33"><Data ss:Type="String">Links the active cell (any sheet) into the Bonus 1 answer cell, goes there and copies it for the submission site.</Data></Cell>
+    <Cell ss:StyleID="s33"><Data ss:Type="String">Links the active cell (any sheet) into the Bonus 1 answer cell (or its value: TBV), goes there and copies it for the submission site.</Data></Cell>
     <Cell ss:StyleID="s33"/>
     <Cell><Data ss:Type="String">B1</Data></Cell>
     <Cell ss:StyleID="s33"><Data ss:Type="String">Jaq Kennedy, building on Erik Oehm's Save Game Answer To Left</Data></Cell>
@@ -1875,7 +1875,7 @@
    <Row ss:Height="78">
     <Cell ss:StyleID="s33"><Data ss:Type="String">Save Answer To Bonus 2</Data></Cell>
     <Cell><Data ss:Type="String">Jaq Kennedy</Data></Cell>
-    <Cell ss:StyleID="s33"><Data ss:Type="String">Links the active cell (any sheet) into the Bonus 2 answer cell, goes there and copies it for the submission site.</Data></Cell>
+    <Cell ss:StyleID="s33"><Data ss:Type="String">Links the active cell (any sheet) into the Bonus 2 answer cell (or its value: TBV), goes there and copies it for the submission site.</Data></Cell>
     <Cell ss:StyleID="s33"/>
     <Cell><Data ss:Type="String">B2</Data></Cell>
     <Cell ss:StyleID="s33"><Data ss:Type="String">Jaq Kennedy, building on Erik Oehm's Save Game Answer To Left</Data></Cell>
@@ -1883,7 +1883,7 @@
    <Row ss:Height="78">
     <Cell ss:StyleID="s33"><Data ss:Type="String">Save Answer To Bonus 3</Data></Cell>
     <Cell><Data ss:Type="String">Jaq Kennedy</Data></Cell>
-    <Cell ss:StyleID="s33"><Data ss:Type="String">Links the active cell (any sheet) into the Bonus 3 answer cell, goes there and copies it for the submission site.</Data></Cell>
+    <Cell ss:StyleID="s33"><Data ss:Type="String">Links the active cell (any sheet) into the Bonus 3 answer cell (or its value: TBV), goes there and copies it for the submission site.</Data></Cell>
     <Cell ss:StyleID="s33"/>
     <Cell><Data ss:Type="String">B3</Data></Cell>
     <Cell ss:StyleID="s33"><Data ss:Type="String">Jaq Kennedy, building on Erik Oehm's Save Game Answer To Left</Data></Cell>
@@ -1891,7 +1891,7 @@
    <Row ss:Height="78">
     <Cell ss:StyleID="s33"><Data ss:Type="String">Save Answer To Bonus 4</Data></Cell>
     <Cell><Data ss:Type="String">Jaq Kennedy</Data></Cell>
-    <Cell ss:StyleID="s33"><Data ss:Type="String">Links the active cell (any sheet) into the Bonus 4 answer cell, goes there and copies it for the submission site.</Data></Cell>
+    <Cell ss:StyleID="s33"><Data ss:Type="String">Links the active cell (any sheet) into the Bonus 4 answer cell (or its value: TBV), goes there and copies it for the submission site.</Data></Cell>
     <Cell ss:StyleID="s33"/>
     <Cell><Data ss:Type="String">B4</Data></Cell>
     <Cell ss:StyleID="s33"><Data ss:Type="String">Jaq Kennedy, building on Erik Oehm's Save Game Answer To Left</Data></Cell>
@@ -1899,7 +1899,7 @@
    <Row ss:Height="78">
     <Cell ss:StyleID="s33"><Data ss:Type="String">Save Answer To Bonus 5</Data></Cell>
     <Cell><Data ss:Type="String">Jaq Kennedy</Data></Cell>
-    <Cell ss:StyleID="s33"><Data ss:Type="String">Links the active cell (any sheet) into the Bonus 5 answer cell, goes there and copies it for the submission site.</Data></Cell>
+    <Cell ss:StyleID="s33"><Data ss:Type="String">Links the active cell (any sheet) into the Bonus 5 answer cell (or its value: TBV), goes there and copies it for the submission site.</Data></Cell>
     <Cell ss:StyleID="s33"/>
     <Cell><Data ss:Type="String">B5</Data></Cell>
     <Cell ss:StyleID="s33"><Data ss:Type="String">Jaq Kennedy, building on Erik Oehm's Save Game Answer To Left</Data></Cell>
@@ -2031,6 +2031,14 @@
     <Cell ss:StyleID="s33"/>
     <Cell><Data ss:Type="String">ST  ·  MMS</Data></Cell>
     <Cell ss:StyleID="s33"><Data ss:Type="String">Jaq Kennedy, using Ha Dang's MM lambda</Data></Cell>
+   </Row>
+   <Row ss:Height="58.5">
+    <Cell ss:StyleID="s33"><Data ss:Type="String">Toggle Bonus As Value</Data></Cell>
+    <Cell><Data ss:Type="String">Jaq Kennedy</Data></Cell>
+    <Cell ss:StyleID="s33"><Data ss:Type="String">Switches Save Answer To Bonus 1-5 between a link to the answer cell and its value</Data></Cell>
+    <Cell ss:StyleID="s33"/>
+    <Cell><Data ss:Type="String">TBV</Data></Cell>
+    <Cell ss:StyleID="s33"><Data ss:Type="String">Jaq Kennedy; requested by Chien Chi-He</Data></Cell>
    </Row>
    <Row ss:Height="39">
     <Cell ss:StyleID="s33"><Data ss:Type="String">Toggle Calculation Mode</Data></Cell>

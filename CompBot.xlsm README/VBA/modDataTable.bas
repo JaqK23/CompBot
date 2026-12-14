@@ -25,6 +25,9 @@ Private Const m_KEY_INDIRECT        As String = "*INDIRECT" ' recalc check: mark
 ' Functions that force wider recalculation. Matched against formula text, so each ends in "(".
 Private Const m_VOLATILE_LIST     As String = "INDIRECT(|OFFSET(|TODAY(|NOW(|RAND(|RANDBETWEEN(|RANDARRAY(|CELL(|INFO("
 ' Side columns (Link Side Cell): a second per-game output beside the answer column, for bonuses.
+' The ANSWER cell's fill, RGB(1, 254, 1): looks like bright green but is no swatch anyone picks by hand, so it
+' marks a Create Data Table block (GitHub #38). modCaseSetup writes it.
+Public Const g_ANSWER_GREEN         As Long = 130561
 Private Const m_SIDE_PREFIX       As String = "SIDE "          ' label in the Check row: "SIDE 1", "SIDE 2", ...
 Private Const m_MAX_SIDES         As Long = 5
 Private Const m_NOTE_PREFIX       As String = "No room for SIDE "   ' Link Side Cell's refusal note
@@ -68,6 +71,7 @@ Public Sub RunDataTable()
 
     ' --- CONSTANTS (local to function) ---
     Const PROC_NAME As String = "RunDataTable"
+    Const COPIED_NOTE As String = ", answers copied"
 
     Dim wsCalc As Worksheet
     Dim rngInput As Range
@@ -123,6 +127,9 @@ Public Sub RunDataTable()
     Dim strSaveNote As String        ' whether the _Solve copy was saved before the run (#22)
     Dim strCalcNote As String        ' the "calculation is off" note, shown while the run lasts
     Dim dblShown As Double           ' Timer when the progress was last shown (#22)
+    Dim blnCopy As Boolean           ' a clean run: copy the answers at the very end (#35)
+    Dim strCopyNote As String
+    Dim rngCopy As Range             ' what is copied: as Save Answers To Left would (#35)
 
     On Error GoTo ErrHandler
 
@@ -382,8 +389,24 @@ Public Sub RunDataTable()
     dblSecs = Timer - dblStart
     If dblSecs < 0 Then dblSecs = dblSecs + 86400#     ' Timer wraps at midnight
 
+    ' GitHub #35 (Guy Diamant): a clean run puts the answers on the clipboard, ready to paste into the competition
+    ' platform, exactly as Save Answers To Left / Save From Example hand them over: the level's answer cells, formats and
+    ' all, or the formula cell below them when the case has one (Jaq, 13 Dec). Clean = every game gave an ANSWER (no #N/A,
+    ' nothing unsettled); a run where every game gave the same answer still copies, with its warning (Jaq: a last-second
+    ' guess can be the same for every game). The copy is the last thing Cleanup does: putting calculation and events back
+    ' can end Excel's copy.
+    If blnLive(1) Then
+        If lngErrors(1) = 0 And lngUnsettled = 0 Then
+            Set rngCopy = AnswerCopyRange(wsCalc, rngInput, rngResults)
+            blnCopy = True
+            strCopyNote = COPIED_NOTE
+        Else
+            strCopyNote = ", answers NOT copied (" & lngErrors(1) & " game(s) without an answer)"
+        End If
+    End If
     strMsg = "Run Data Table (" & wsCalc.Name & "): " & lngGames & " games in " & Format$(dblSecs, "0.00") & "s"
     If lngSides > 0 Then strMsg = strMsg & " (" & strFilled & ")"
+    strMsg = strMsg & strCopyNote
     strMsg = strMsg & " - last run " & Format$(Now, "hh:nn:ss") & "." & ExampleCheckText(rngInput)
     If lngSides = 0 Then
         If lngErrors(1) > 0 Then
@@ -449,6 +472,16 @@ Cleanup:
         Application.EnableEvents = blnEvents
         VBAFin
     End If
+    ' #35: last, so nothing after it can end the copy. Only after a clean run that reached its end (Esc or an error
+    ' leaves strErr set). Range.Copy hands over each answer as shown, so a text answer pastes as text.
+    If blnCopy And Len(strErr) = 0 Then
+        Err.Clear
+        rngCopy.Copy
+        If Err.Number <> 0 Then
+            strMsg = Replace(strMsg, COPIED_NOTE, ", answers NOT copied (the copy failed: " & Err.Description & ")")
+            Err.Clear
+        End If
+    End If
     If Len(strErr) > 0 Then
         Application.StatusBar = Left$("Run Data Table failed - " & strErr, m_MAX_STATUS)
     ElseIf Len(strMsg) > 0 Then
@@ -463,6 +496,82 @@ ErrHandler:
     If LogError(PROC_NAME, Err.Number, strErr) Then strErr = strErr & " - see " & LogLocation()
     Resume Cleanup
 End Sub
+
+' Purpose: What a clean Run Data Table copies (GitHub #35): what Save Answers To Left (and so Save From Example) copies.
+'          The level's answer cells: its game rows (LevelGameRows) in its Answer column (AnswerColumn on HeaderRowFor),
+'          on the block's sheet, used only when they are one unbroken run, all formulas (linked to the results) and not
+'          the block itself. Then, as Save Answers To Left: the formula cell one row below them when there is one (a
+'          case's combined answer), else the answer cells. The level is the one holding the block's input cell (on an
+'          L## sheet, the sheet's), never the active cell, which may be the Example# label. Anything else, or a failure:
+'          the block's ANSWER results column, as before. Never raises.
+Private Function AnswerCopyRange(ByVal wsCalc As Worksheet, ByVal rngInput As Range, ByVal rngResults As Range) As Range
+
+    Dim colMarks  As Collection
+    Dim colGames  As Collection
+    Dim rngAns    As Range
+    Dim rngCell   As Range
+    Dim rngBelow  As Range
+    Dim lngTop    As Long
+    Dim lngBottom As Long
+    Dim lngExRow  As Long
+    Dim lngACol   As Long
+    Dim lngFirst  As Long
+    Dim lngLast   As Long
+    Dim lngI      As Long
+
+    On Error GoTo ErrHandler
+
+    Set AnswerCopyRange = rngResults.Columns(1)
+
+    lngBottom = wsCalc.Cells(wsCalc.Rows.Count, 2).End(xlUp).Row
+    If IsLevelSheetName(wsCalc.Name) Then
+        lngTop = 1
+    Else
+        Set colMarks = LevelMarkerRows(wsCalc)
+        If colMarks Is Nothing Then GoTo Cleanup
+        For lngI = 1 To colMarks.Count
+            If colMarks(lngI) <= rngInput.Row Then
+                lngTop = colMarks(lngI)
+                If lngI < colMarks.Count Then lngBottom = colMarks(lngI + 1) - 1 Else lngBottom = wsCalc.Cells(wsCalc.Rows.Count, 2).End(xlUp).Row
+            End If
+        Next lngI
+        If lngTop = 0 Then GoTo Cleanup
+    End If
+
+    lngExRow = FindExampleRow(wsCalc, lngTop, lngBottom)
+    If lngExRow = 0 Then GoTo Cleanup
+    lngACol = AnswerColumn(wsCalc, HeaderRowFor(wsCalc, lngExRow))
+    If lngACol = 0 Then GoTo Cleanup
+    Set colGames = LevelGameRows(wsCalc, 2, lngExRow, lngBottom)
+    If colGames Is Nothing Then GoTo Cleanup
+    If colGames.Count = 0 Then GoTo Cleanup
+    lngFirst = colGames(1)
+    lngLast = colGames(colGames.Count)
+    If lngLast - lngFirst + 1 <> colGames.Count Then GoTo Cleanup
+
+    Set rngAns = wsCalc.Range(wsCalc.Cells(lngFirst, lngACol), wsCalc.Cells(lngLast, lngACol))
+    If Not Application.Intersect(rngAns, rngResults) Is Nothing Then GoTo Cleanup
+    For Each rngCell In rngAns.Cells
+        If Not rngCell.HasFormula Then GoTo Cleanup
+    Next rngCell
+
+    ' Save Answers To Left's rule, as it stands: the cell one row below the answers, if it holds a formula.
+    Set rngBelow = rngAns.Cells(1, 1).Offset(rngAns.Rows.Count + 1)
+    If Left$(CStr(rngBelow.Formula), 1) = "=" Then
+        Set AnswerCopyRange = rngBelow
+    Else
+        Set AnswerCopyRange = rngAns
+    End If
+
+Cleanup:
+    Exit Function
+
+ErrHandler:
+    If m_DEBUG_MODE Then Stop: Resume
+    If Err.Number = 18 Then Err.Raise 18
+    Set AnswerCopyRange = rngResults.Columns(1)
+    Resume Cleanup
+End Function
 
 ' Purpose: The status bar note for a command that switches calculation off while it runs (Jaq, 2026-10-30): if the
 '          run is interrupted, this says how to get calculation back. "" when calculation is not automatic, as the
@@ -2994,7 +3103,7 @@ End Function
 '          apostrophe (the ="'"&... workaround) is written as it is, so Excel still takes that apostrophe as the
 '          prefix and the stored answer is unchanged from before. Empty text stays empty; numbers, booleans and
 '          errors are unchanged.
-Private Function AsStored(ByVal varValue As Variant) As Variant
+Public Function AsStored(ByVal varValue As Variant) As Variant
 
     On Error GoTo ErrHandler
 
@@ -3656,7 +3765,10 @@ End Function
 ' Purpose: Find the input cell of a data table block on WS. A candidate is a cell outside column B
 '          with a number 4 rows below it (the first game), a formula or "ANSWER" 3 rows below and
 '          1 column right (the formula cell), and EITHER text starting "Example" OR a loaded game
-'          number that the lookup cell to its right refers to (e.g. =XLOOKUP($J$2,...)).
+'          number that the lookup cell to its right refers to (e.g. =XLOOKUP($J$2,...)) with at least one
+'          of Create Data Table's marks: "Expected", "Check" or the green ANSWER cell (GitHub #38).
+'          A loaded game with the lookup but none of the marks is never skipped over: unless the active
+'          cell is inside another block, nothing is run and strMsg names the cell.
 '          The block holding rngActive wins; with exactly one candidate it is used; with several and
 '          the active cell in none of them, nothing is guessed - strMsg asks for a cell inside a block.
 '          With rngZone given, only a block whose INPUT CELL lies inside rngZone is returned (the first
@@ -3680,6 +3792,8 @@ Private Function FindInputCell(ByVal ws As Worksheet, ByVal rngActive As Range, 
     Dim lngCandidates As Long
     Dim blnInput As Boolean
     Dim strAnswer As String
+    Dim blnUnmarked As Boolean       ' a loaded game whose block has lost all three marks (GitHub #38)
+    Dim strUnmarked As String        ' the first such input cell, for the message
 
     On Error GoTo ErrHandler
 
@@ -3703,19 +3817,26 @@ Private Function FindInputCell(ByVal ws As Worksheet, ByVal rngActive As Range, 
         For lngC = 3 To lngCols - 1
             If IsNumericCell(varVals(lngR + m_BODY_OFFSET_ROWS, lngC)) Then
                 blnInput = False
+                blnUnmarked = False
                 If VarType(varVals(lngR, lngC)) = vbString Then
                     ' Same matching as Create Data Table: spaces ignored, so " Example 3" counts.
                     ' Shared example-word list (English / French / Brazilian Portuguese) rather than
                     ' a hardcoded "Example" - see modCaseSetup.m_EXAMPLE_WORDS.
                     blnInput = (modCaseSetup.ExamplePrefixLen(Replace(varVals(lngR, lngC), " ", "")) > 0)
                 ElseIf IsNumericCell(varVals(lngR, lngC)) Then
-                    ' A game loaded into the calculation - accepted only in a block Create Data Table
-                    ' built (Expected / Check labels below the input) whose lookup refers to exactly
-                    ' this cell. Ordinary number grids with absolute references must never match.
-                    If VarType(varVals(lngR + 1, lngC)) = vbString And VarType(varVals(lngR + 2, lngC)) = vbString Then
-                        If varVals(lngR + 1, lngC) = "Expected" And varVals(lngR + 2, lngC) = "Check" Then
-                            blnInput = RefersToCell(CStr(varForm(lngR, lngC + 1)), ws.Cells(lngR, lngC).Address(True, True))
-                        End If
+                    ' A game loaded into the calculation: the lookup to its right refers to exactly this cell, and
+                    ' the block carries at least one of Create Data Table's marks. Ordinary number grids with
+                    ' absolute references must never match.
+                    If RefersToCell(CStr(varForm(lngR, lngC + 1)), ws.Cells(lngR, lngC).Address(True, True)) Then
+                        blnInput = HasBlockMark(ws, varVals, lngR, lngC)
+                        blnUnmarked = Not blnInput
+                    End If
+                End If
+
+                If blnUnmarked And Len(strUnmarked) = 0 Then
+                    strAnswer = CStr(varForm(lngR + m_FORMULA_OFFSET_ROWS, lngC + 1))
+                    If Left$(strAnswer, 1) = "=" Or UCase$(strAnswer) = "ANSWER" Then
+                        strUnmarked = ws.Cells(lngR, lngC).Address(False, False)
                     End If
                 End If
 
@@ -3752,6 +3873,14 @@ NextCell:
         Exit Function
     End If
 
+    ' Never run another level because this one was not recognised (GitHub #38).
+    If Len(strUnmarked) > 0 Then
+        strMsg = strCaller & ": NOTHING RUN. The table at " & strUnmarked & " has a game loaded but no Expected, " & _
+                 "Check or green ANSWER cell. Type Expected in the cell under " & strUnmarked & ", or select a cell " & _
+                 "in another table."
+        Exit Function
+    End If
+
     If lngCandidates = 1 Then
         Set FindInputCell = rngOnly
         Exit Function
@@ -3770,6 +3899,24 @@ ErrHandler:
     strMsg = strCaller & ": could not search " & ws.Name & " - " & Err.Number & ": " & Err.Description
     blnSearchFailed = True
     Set FindInputCell = Nothing
+End Function
+
+' Purpose: True if the block whose input cell is row lngR, column lngC still carries one of Create Data Table's
+'          marks: "Expected" below the input, "Check" two below it, or the green fill on the ANSWER cell
+'          (GitHub #38: one overwritten label must not hide the block). Part of FindInputCell; its errors go there.
+Private Function HasBlockMark(ByVal ws As Worksheet, ByRef varVals As Variant, ByVal lngR As Long, _
+                              ByVal lngC As Long) As Boolean
+
+    If VarType(varVals(lngR + 1, lngC)) = vbString Then
+        If varVals(lngR + 1, lngC) = "Expected" Then HasBlockMark = True
+    End If
+    If VarType(varVals(lngR + 2, lngC)) = vbString Then
+        If varVals(lngR + 2, lngC) = "Check" Then HasBlockMark = True
+    End If
+    If Not HasBlockMark Then
+        ' The exact colour, not ColorIndex: ColorIndex reports the NEAREST palette entry, so plain green would pass.
+        HasBlockMark = (ws.Cells(lngR + m_FORMULA_OFFSET_ROWS, lngC + 1).Interior.Color = g_ANSWER_GREEN)
+    End If
 End Function
 
 ' Purpose: Count contiguous numeric cells from rngFirst downwards (the game numbers).
@@ -3959,20 +4106,4 @@ ErrHandler:
     If m_DEBUG_MODE Then Stop: Resume
     SlowdownsIn = vbNullString
 End Function
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

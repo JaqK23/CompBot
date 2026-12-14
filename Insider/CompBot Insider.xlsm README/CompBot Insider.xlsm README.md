@@ -2,7 +2,7 @@
 
 \*\*CompBot Insider.xlsm\*\* contains definitions for:
 
-[117 Robot Commands](#command-definitions)<BR>[33 Robot Texts](#text-definitions)<BR>
+[118 Robot Commands](#command-definitions)<BR>[29 Robot Texts](#text-definitions)<BR>
 
 <BR>
 
@@ -55,11 +55,11 @@
 | [Record Walk Route](#record-walk-route) | Start recording a route: every orthogonal move adds the cells you pass over. Diagonal click finishes |
 | [Record Walk Route Here](#record-walk-route-here) | As Record Walk Route, but the route table goes on this sheet, level with where the walk started and to its right, in the first space clear enough to hold it |
 | [Restore Cleared Bonuses](#restore-cleared-bonuses) | Brings every hand\-cleared bonus back into the dock |
-| [Save Answer To Bonus 1](#save-answer-to-bonus-1) | Links the active cell (any sheet) into the Bonus 1 answer cell, goes there and copies it for the submission site. |
-| [Save Answer To Bonus 2](#save-answer-to-bonus-2) | Links the active cell (any sheet) into the Bonus 2 answer cell, goes there and copies it for the submission site. |
-| [Save Answer To Bonus 3](#save-answer-to-bonus-3) | Links the active cell (any sheet) into the Bonus 3 answer cell, goes there and copies it for the submission site. |
-| [Save Answer To Bonus 4](#save-answer-to-bonus-4) | Links the active cell (any sheet) into the Bonus 4 answer cell, goes there and copies it for the submission site. |
-| [Save Answer To Bonus 5](#save-answer-to-bonus-5) | Links the active cell (any sheet) into the Bonus 5 answer cell, goes there and copies it for the submission site. |
+| [Save Answer To Bonus 1](#save-answer-to-bonus-1) | Links the active cell (any sheet) into the Bonus 1 answer cell (or its value: TBV), goes there and copies it for the submission site. |
+| [Save Answer To Bonus 2](#save-answer-to-bonus-2) | Links the active cell (any sheet) into the Bonus 2 answer cell (or its value: TBV), goes there and copies it for the submission site. |
+| [Save Answer To Bonus 3](#save-answer-to-bonus-3) | Links the active cell (any sheet) into the Bonus 3 answer cell (or its value: TBV), goes there and copies it for the submission site. |
+| [Save Answer To Bonus 4](#save-answer-to-bonus-4) | Links the active cell (any sheet) into the Bonus 4 answer cell (or its value: TBV), goes there and copies it for the submission site. |
+| [Save Answer To Bonus 5](#save-answer-to-bonus-5) | Links the active cell (any sheet) into the Bonus 5 answer cell (or its value: TBV), goes there and copies it for the submission site. |
 | [Show Bonus Dock](#show-bonus-dock) | Shows the open bonus questions in a dock on the right; answered ones drop off. Ends with the Dr. Kazza level table |
 | [Shrink Bonus Dock](#shrink-bonus-dock) | Makes the bonus dock's lines shorter, for a narrower dock |
 | [Stop Walk Route](#stop-walk-route) | Ends a walk route by hand and writes it out, for when a diagonal click is awkward to reach |
@@ -261,6 +261,7 @@
 | [List Lambdas Used](#list-lambdas-used) | Lists every lambda the active workbook's formulas actually call; worth running before clearing anything |
 | [Sum False](#sum-false) | Counts the FALSE (0) values in an array: how many rows fail the test. Anything non\-zero, such as 2 from an OR built with +, counts as TRUE |
 | [Sum True](#sum-true) | Counts the TRUE values in an array (applies \-\- and sums it): the usual way to answer 'how many rows pass this test' |
+| [Toggle Bonus As Value](#toggle-bonus-as-value) | Switches Save Answer To Bonus 1\-5 between a link to the answer cell and its value |
 
 <BR>
 
@@ -269,7 +270,6 @@
 | Name | Description |
 | --- | --- |
 | [ADDRESSES\_byDiarmuidEarly.lambda](#addresses_bydiarmuidearlylambda) | Definition of ADDRESSES\_byDiarmuidEarly lambda function. |
-| [ARROWSHIFT.lambda](#arrowshiftlambda) | Definition of ARROWSHIFT lambda function. |
 | [ARROWSHIFT\_byEmilieWilliams.lambda](#arrowshift_byemiliewilliamslambda) | Definition of ARROWSHIFT\_byEmilieWilliams lambda function. |
 | [BiCol\_byHadynWiseman.lambda](#bicol_byhadynwisemanlambda) | Definition of BiCol\_byHadynWiseman lambda function. |
 | [BiRow\_byHadynWiseman.lambda](#birow_byhadynwisemanlambda) | Definition of BiRow\_byHadynWiseman lambda function. |
@@ -281,12 +281,9 @@
 | [DiffByRow\_byJaqKennedy.lambda](#diffbyrow_byjaqkennedylambda) | Definition of DiffByRow\_byJaqKennedy lambda function. |
 | [Distance\_byHadynWiseman.lambda](#distance_byhadynwisemanlambda) | Definition of Distance\_byHadynWiseman lambda function. |
 | [Exists\_byHadynWiseman.lambda](#exists_byhadynwisemanlambda) | Definition of Exists\_byHadynWiseman lambda function. |
-| [Extract\_byJaqKennedy.lambda](#extract_byjaqkennedylambda) | Definition of Extract\_byJaqKennedy lambda function. |
 | [FilterArray\_byErikOehm.lambda](#filterarray_byerikoehmlambda) | Definition of FilterArray\_byErikOehm lambda function. |
 | [FindInMap\_byHadynWiseman.lambda](#findinmap_byhadynwisemanlambda) | Definition of FindInMap\_byHadynWiseman lambda function. |
 | [Flip\_byHadynWiseman.lambda](#flip_byhadynwisemanlambda) | Definition of Flip\_byHadynWiseman lambda function. |
-| [GetAddress.lambda](#getaddresslambda) | Definition of GetAddress lambda function. |
-| [GetAddressesByLookup.lambda](#getaddressesbylookuplambda) | Definition of GetAddressesByLookup lambda function. |
 | [GRIDTOCOL\_byLiannaGerrish.lambda](#gridtocol_byliannagerrishlambda) | Definition of GRIDTOCOL\_byLiannaGerrish lambda function. |
 | [IFBLANK.lambda](#ifblanklambda) | Definition of IFBLANK lambda function. |
 | [IsInList\_byErikOehm.lambda](#isinlist_byerikoehmlambda) | Definition of IsInList\_byErikOehm lambda function. |
@@ -456,7 +453,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modCaseSetup.Backup](./VBA/modCaseSetup.bas#L763)()</code> |
+| Macro Expression | <code>[modCaseSetup.Backup](./VBA/modCaseSetup.bas#L768)()</code> |
 | Macro Workbook Connection | ThisWorkbook |
 | Launch Codes | <code>BU</code> |
 
@@ -537,7 +534,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modSetupSettings.ClearSolveFolder](./VBA/modSetupSettings.bas#L161)()</code> |
+| Macro Expression | <code>[modSetupSettings.ClearSolveFolder](./VBA/modSetupSettings.bas#L165)()</code> |
 | Launch Codes | <code>CSF</code> |
 
 [^Top](#oa-robot-definitions)
@@ -603,7 +600,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modDataTable.ConvertToWhatIfTable](./VBA/modDataTable.bas#L643)()</code> |
+| Macro Expression | <code>[modDataTable.ConvertToWhatIfTable](./VBA/modDataTable.bas#L752)()</code> |
 | Launch Codes | <ol><li><code>WDT</code></li><li><code>DT</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -651,7 +648,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modCaseSetup.CreateBonusSheet](./VBA/modCaseSetup.bas#L1422)()</code> |
+| Macro Expression | <code>[modCaseSetup.CreateBonusSheet](./VBA/modCaseSetup.bas#L1522)()</code> |
 | Launch Codes | <ol><li><code>BQC</code></li><li><code>CB</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -668,7 +665,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modCaseSetup.CreateCaseInputsSheet](./VBA/modCaseSetup.bas#L1967)([[ActiveCell]])</code> |
+| Macro Expression | <code>[modCaseSetup.CreateCaseInputsSheet](./VBA/modCaseSetup.bas#L2067)([[ActiveCell]])</code> |
 | Launch Codes | <ol><li><code>CIS</code></li><li><code>IS</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -685,7 +682,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modDataTable.CreateDataTable](./VBA/modDataTable.bas#L966)()</code> |
+| Macro Expression | <code>[modDataTable.CreateDataTable](./VBA/modDataTable.bas#L1075)()</code> |
 | Launch Codes | <ol><li><code>CDT</code></li><li><code>DT</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -702,7 +699,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modDataTable.CreateDataTableFromLast](./VBA/modDataTable.bas#L1204)()</code> |
+| Macro Expression | <code>[modDataTable.CreateDataTableFromLast](./VBA/modDataTable.bas#L1313)()</code> |
 | Launch Codes | <ol><li><code>CDTL</code></li><li><code>DT</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -719,7 +716,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modDataTable.CreateDataTableHere](./VBA/modDataTable.bas#L981)()</code> |
+| Macro Expression | <code>[modDataTable.CreateDataTableHere](./VBA/modDataTable.bas#L1090)()</code> |
 | Launch Codes | <ol><li><code>CDTH</code></li><li><code>DT</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -734,7 +731,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modCaseSetup.CreateLevelSheets](./VBA/modCaseSetup.bas#L1120)()</code> |
+| Macro Expression | <code>[modCaseSetup.CreateLevelSheets](./VBA/modCaseSetup.bas#L1213)()</code> |
 | Launch Codes | <ol><li><code>CL</code></li><li><code>CLS</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -999,7 +996,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modCaseSetup.Setup](./VBA/modCaseSetup.bas#L89)()</code> |
+| Macro Expression | <code>[modCaseSetup.Setup](./VBA/modCaseSetup.bas#L94)()</code> |
 | Keyboard Shortcut | <code>^+g</code> |
 | Launch Codes | <code>SC</code> |
 
@@ -1032,7 +1029,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modDataTable.GoToExample](./VBA/modDataTable.bas#L1758)()</code> |
+| Macro Expression | <code>[modDataTable.GoToExample](./VBA/modDataTable.bas#L1867)()</code> |
 | Launch Codes | <code>GE</code> |
 
 [^Top](#oa-robot-definitions)
@@ -1093,7 +1090,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modDataTable.HardcodeDataTable](./VBA/modDataTable.bas#L795)()</code> |
+| Macro Expression | <code>[modDataTable.HardcodeDataTable](./VBA/modDataTable.bas#L904)()</code> |
 | Launch Codes | <ol><li><code>HDT</code></li><li><code>DT</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -1215,7 +1212,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modCaseNav.LoadLevelInputs](./VBA/modCaseNav.bas#L487)({{Levels}})</code> |
+| Macro Expression | <code>[modCaseNav.LoadLevelInputs](./VBA/modCaseNav.bas#L494)({{Levels}})</code> |
 | Formula Dependencies | [IsInList_byErikOehm.lambda](#isinlist_byerikoehmlambda) |
 | Parameters | <ol><li>[Levels](#level-inputs--levels)</li></ol> |
 | Launch Codes | <ol><li><code>LI</code></li><li><code>LLI</code></li></ol> |
@@ -1245,7 +1242,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modDataTable.LinkAnswerCell](./VBA/modDataTable.bas#L1832)()</code> |
+| Macro Expression | <code>[modDataTable.LinkAnswerCell](./VBA/modDataTable.bas#L1941)()</code> |
 | Launch Codes | <ol><li><code>ANS</code></li><li><code>DT</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -1262,7 +1259,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modDataTable.LinkSideCell](./VBA/modDataTable.bas#L1924)()</code> |
+| Macro Expression | <code>[modDataTable.LinkSideCell](./VBA/modDataTable.bas#L2033)()</code> |
 | Launch Codes | <ol><li><code>LSC</code></li><li><code>BDT</code></li><li><code>DT</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -1333,7 +1330,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modDataTable.LoadGameIntoCalculation](./VBA/modDataTable.bas#L549)()</code> |
+| Macro Expression | <code>[modDataTable.LoadGameIntoCalculation](./VBA/modDataTable.bas#L658)()</code> |
 | Launch Codes | <ol><li><code>LDT</code></li><li><code>LG</code></li><li><code>DT</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -1669,7 +1666,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modCaseSetup.RenameSht](./VBA/modCaseSetup.bas#L637)()</code> |
+| Macro Expression | <code>[modCaseSetup.RenameSht](./VBA/modCaseSetup.bas#L642)()</code> |
 | Launch Codes | <code>rs</code> |
 
 [^Top](#oa-robot-definitions)
@@ -1753,7 +1750,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modDataTable.RunDataTable](./VBA/modDataTable.bas#L67)()</code> |
+| Macro Expression | <code>[modDataTable.RunDataTable](./VBA/modDataTable.bas#L70)()</code> |
 | Launch Codes | <ol><li><code>RDT</code></li><li><code>DT</code></li></ol> |
 
 [^Top](#oa-robot-definitions)
@@ -1831,7 +1828,7 @@
 
 ### Save Answer To Bonus 1
 
-*Links the active cell (any sheet) into the Bonus 1 answer cell, goes there and copies it for the submission site.*
+*Links the active cell (any sheet) into the Bonus 1 answer cell (or its value: TBV), goes there and copies it for the submission site.*
 
 <sup>`@CompBot Insider.xlsm` `!VBA Macro Command` `#Bonus`</sup>
 
@@ -1849,7 +1846,7 @@
 
 ### Save Answer To Bonus 2
 
-*Links the active cell (any sheet) into the Bonus 2 answer cell, goes there and copies it for the submission site.*
+*Links the active cell (any sheet) into the Bonus 2 answer cell (or its value: TBV), goes there and copies it for the submission site.*
 
 <sup>`@CompBot Insider.xlsm` `!VBA Macro Command` `#Bonus`</sup>
 
@@ -1867,7 +1864,7 @@
 
 ### Save Answer To Bonus 3
 
-*Links the active cell (any sheet) into the Bonus 3 answer cell, goes there and copies it for the submission site.*
+*Links the active cell (any sheet) into the Bonus 3 answer cell (or its value: TBV), goes there and copies it for the submission site.*
 
 <sup>`@CompBot Insider.xlsm` `!VBA Macro Command` `#Bonus`</sup>
 
@@ -1885,7 +1882,7 @@
 
 ### Save Answer To Bonus 4
 
-*Links the active cell (any sheet) into the Bonus 4 answer cell, goes there and copies it for the submission site.*
+*Links the active cell (any sheet) into the Bonus 4 answer cell (or its value: TBV), goes there and copies it for the submission site.*
 
 <sup>`@CompBot Insider.xlsm` `!VBA Macro Command` `#Bonus`</sup>
 
@@ -1903,7 +1900,7 @@
 
 ### Save Answer To Bonus 5
 
-*Links the active cell (any sheet) into the Bonus 5 answer cell, goes there and copies it for the submission site.*
+*Links the active cell (any sheet) into the Bonus 5 answer cell (or its value: TBV), goes there and copies it for the submission site.*
 
 <sup>`@CompBot Insider.xlsm` `!VBA Macro Command` `#Bonus`</sup>
 
@@ -1927,7 +1924,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modCaseSetup.SaveAnswersToLeft](./VBA/modCaseSetup.bas#L2338)()</code> |
+| Macro Expression | <code>[modCaseSetup.SaveAnswersToLeft](./VBA/modCaseSetup.bas#L2684)()</code> |
 | Launch Codes | <code>SAL</code> |
 
 [^Top](#oa-robot-definitions)
@@ -1942,7 +1939,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modCaseSetup.SaveCopy](./VBA/modCaseSetup.bas#L3042)([[ActiveCell]])</code> |
+| Macro Expression | <code>[modCaseSetup.SaveCopy](./VBA/modCaseSetup.bas#L3388)([[ActiveCell]])</code> |
 | Launch Codes | <code>SA</code> |
 
 [^Top](#oa-robot-definitions)
@@ -1959,7 +1956,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modCaseSetup.SaveFromExample](./VBA/modCaseSetup.bas#L2571)()</code> |
+| Macro Expression | <code>[modCaseSetup.SaveFromExample](./VBA/modCaseSetup.bas#L2917)()</code> |
 | User Context Filter | ExcelActiveCellIsNotEmpty AND ExcelSelectionIsSingleCell |
 | Launch Codes | <code>SFE</code> |
 
@@ -2009,7 +2006,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modSetupSettings.SetSolveFolder](./VBA/modSetupSettings.bas#L112)()</code> |
+| Macro Expression | <code>[modSetupSettings.SetSolveFolder](./VBA/modSetupSettings.bas#L116)()</code> |
 | Launch Codes | <code>SSF</code> |
 
 [^Top](#oa-robot-definitions)
@@ -2026,7 +2023,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modSetupSettings.ShowSetupSettings](./VBA/modSetupSettings.bas#L283)()</code> |
+| Macro Expression | <code>[modSetupSettings.ShowSetupSettings](./VBA/modSetupSettings.bas#L334)()</code> |
 | Launch Codes | <code>SCS</code> |
 
 [^Top](#oa-robot-definitions)
@@ -2208,6 +2205,22 @@
 
 <BR>
 
+### Toggle Bonus As Value
+
+*Switches Save Answer To Bonus 1\-5 between a link to the answer cell and its value*
+
+<sup>`@CompBot Insider.xlsm` `!VBA Macro Command` </sup>
+
+> \*\*Note:\*\* Off by default: B1\-B5 link the bonus answer cell to the active cell, as before. On: they write the active cell's value instead, so later changes to the working, or deleting the cell, cannot change the bonus. Text answers stay text (leading apostrophe, as Run Data Table). The status bar says which it now is, and B1\-B5 say 'value from' when on. A per\-user Windows setting, NOT inside CompBot, so it survives every update and works with CompBot read\-only. Added 2026\-12\-13 (GitHub \#34, Chien Chi\-He).
+
+| Property | Value |
+| --- | --- |
+| Macro Expression | <code>[modSetupSettings.ToggleBonusAsValue](./VBA/modSetupSettings.bas#L287)()</code> |
+
+[^Top](#oa-robot-definitions)
+
+<BR>
+
 ### Toggle Calculation Mode
 
 *Toggles calculation mode and places current mode notice in StatusBar*
@@ -2248,7 +2261,7 @@
 
 | Property | Value |
 | --- | --- |
-| Macro Expression | <code>[modSetupSettings.ToggleSaveBeforeRun](./VBA/modSetupSettings.bas#L236)()</code> |
+| Macro Expression | <code>[modSetupSettings.ToggleSaveBeforeRun](./VBA/modSetupSettings.bas#L240)()</code> |
 | Launch Codes | <code>TSR</code> |
 
 [^Top](#oa-robot-definitions)
@@ -2457,23 +2470,6 @@
 
 <BR>
 
-### ARROWSHIFT.lambda
-
-*Definition of ARROWSHIFT lambda function.*
-
-<sup>`@CompBot Insider.xlsm` `!Excel Name Text` </sup>
-
-| Property | Value |
-| --- | --- |
-| Text | [ARROWSHIFT.lambda](<./Text/ARROWSHIFT.lambda.txt>) |
-| Value | ExcelNameText [ARROWSHIFT.lambda] was unable to find name [ARROWSHIFT] in workbook [CompBot Insider]. |
-| Content Type | ExcelLambda |
-| Location | <code>ARROWSHIFT</code> |
-
-[^Top](#oa-robot-definitions)
-
-<BR>
-
 ### ARROWSHIFT\_byEmilieWilliams.lambda
 
 *Definition of ARROWSHIFT\_byEmilieWilliams lambda function.*
@@ -2661,23 +2657,6 @@
 
 <BR>
 
-### Extract\_byJaqKennedy.lambda
-
-*Definition of Extract\_byJaqKennedy lambda function.*
-
-<sup>`@CompBot Insider.xlsm` `!Excel Name Text` </sup>
-
-| Property | Value |
-| --- | --- |
-| Text | [Extract_byJaqKennedy.lambda](<./Text/Extract_byJaqKennedy.lambda.txt>) |
-| Value | ExcelNameText [Extract_byJaqKennedy.lambda] was unable to find name [Extract_byJaqKennedy] in workbook [CompBot Insider]. |
-| Content Type | ExcelLambda |
-| Location | <code>Extract\_byJaqKennedy</code> |
-
-[^Top](#oa-robot-definitions)
-
-<BR>
-
 ### FilterArray\_byErikOehm.lambda
 
 *Definition of FilterArray\_byErikOehm lambda function.*
@@ -2724,40 +2703,6 @@
 | Value | <code>Flip\_byHadynWiseman \= LAMBDA(Array,\[Horizontal\],\[Vertical\],\[DiagonalTopLeft\],\[DiagonalTopRight\],\[AddressMoves\],LET(a, Array, c, COLUMNS(a), r, ROWS(a), ta, AddressMoves, rs, LAMBDA(x, IF(r \* c \= 1, CONCAT(MID(x, SEQUENCE(LEN(x), , LEN(x), \-1), 1)), IF(DiagonalTopLeft, TRANSPOSE(x), IF(Horizontal, SORTBY(x, SEQUENCE(, c, c, \-1)), IF(Vertical, SORTBY(x, SEQUENCE(r, , r, \-1)), IF(DiagonalTopRight, TRANSPOSE(INDEX(x, SEQUENCE(r, , r, \-1), SEQUENCE(, c, c, \-1))), INDEX(x, SEQ... |
 | Content Type | ExcelLambda |
 | Location | <code>Flip\_byHadynWiseman</code> |
-
-[^Top](#oa-robot-definitions)
-
-<BR>
-
-### GetAddress.lambda
-
-*Definition of GetAddress lambda function.*
-
-<sup>`@CompBot Insider.xlsm` `!Excel Name Text` </sup>
-
-| Property | Value |
-| --- | --- |
-| Text | [GetAddress.lambda](<./Text/GetAddress.lambda.txt>) |
-| Value | ExcelNameText [GetAddress.lambda] was unable to find name [GetAddress] in workbook [CompBot Insider]. |
-| Content Type | ExcelLambda |
-| Location | <code>GetAddress</code> |
-
-[^Top](#oa-robot-definitions)
-
-<BR>
-
-### GetAddressesByLookup.lambda
-
-*Definition of GetAddressesByLookup lambda function.*
-
-<sup>`@CompBot Insider.xlsm` `!Excel Name Text` </sup>
-
-| Property | Value |
-| --- | --- |
-| Text | [GetAddressesByLookup.lambda](<./Text/GetAddressesByLookup.lambda.txt>) |
-| Value | ExcelNameText [GetAddressesByLookup.lambda] was unable to find name [GetAddressesByLookup] in workbook [CompBot Insider]. |
-| Content Type | ExcelLambda |
-| Location | <code>GetAddressesByLookup</code> |
 
 [^Top](#oa-robot-definitions)
 

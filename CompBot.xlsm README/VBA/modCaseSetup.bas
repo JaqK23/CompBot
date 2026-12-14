@@ -36,6 +36,11 @@ Private Const m_EXAMPLE_WORDS       As String = "Example|Exemple|Exemplo|Sample"
 ' as cells only.
 Private Const m_MAX_LEVEL_SHAPES    As Long = 5
 Private Const m_MAX_BACKUP_SHAPES   As Long = 50
+' CaseInputs (detailed): the table's header row, with a band of slicers above it (GitHub #39). Level Inputs (LI) finds
+' the header as the row above the L##_Inputs names, so files made before 2026.12.1 (header on row 2) still work.
+Private Const m_CI_HDR_ROW          As Long = 8
+Private Const m_MAX_INPUT_SLICERS   As Long = 4     ' input columns given a slicer, left to right
+Private Const m_SLICER_MAX_DISTINCT As Long = 8     ' an input column gets one only with 2 to this many distinct values
 Private Const m_ERR_CASE_SHEET      As Long = vbObjectError + 513
 Private Const m_ERR_NOT_FOUND       As Long = vbObjectError + 514
 Private Const m_DOCK_COMMAND        As String = "Show Bonus Dock"       ' opened by the OpenBonusDock step
@@ -967,21 +972,26 @@ ErrHandler:
     If LogError(PROC_NAME, Err.Number, Err.Description) Then m_blnLogWritten = True
 End Sub
 
-' Purpose: Copy every shape on wsCase that lies wholly within rows lngBegRow..lngEndRow (an explanatory
+' Purpose: Copy every shape on wsCase that belongs to the level in rows lngBegRow..lngEndRow (OwnsShape: its
+'          vertical midpoint is in those rows; GitHub #37) (an explanatory
 '          picture, a drawing, a grouped diagram, a text box) to wsLevel, anchored to the same cell
 '          relative to the level's first row (Worksheet.Paste with a destination puts the shape's top-left
 '          corner on that cell; the offset inside the cell is not kept, because Shape.Top and .Left read
 '          back differently at different zoom levels, so re-placing by points lands a row out - seen on
-'          the Table Soccer test, 2026-10-11). A shape that straddles the level's edge, or sits outside
-'          every level, stays where it is. Cell comments are not shapes here. Through the clipboard, the
+'          the Table Soccer test, 2026-10-11). A shape starting above the level's first row is anchored on
+'          row 1. Until GitHub #37 a shape had to lie WHOLLY in the level's rows, so a picture starting a row
+'          or two above its heading belonged to no level and was dropped (Beetle Bust, 13 Dec 2026). Cell
+'          comments are not shapes here. Through the clipboard, the
 '          only route Excel gives a picture; released at the end. Only ever run during setup, never
 '          mid-solve. A shape that will not copy is logged and skipped; the level is still built.
 '          GitHub #14: a level with more than m_MAX_LEVEL_SHAPES images gets none of them, and a shape
 '          lying over the level's input cells (MarkAsInputCells' fill, already set) is never copied.
-'          Returns the number copied; lngSkipped gets the number left behind. Never raises.
+'          Returns the number copied; lngSkipped gets the number left behind and strLeft says which and why
+'          ("Picture 3 (over inputs)"), for the setup log. blnLast: this is the last level. Never raises.
 Private Function CopyLevelShapes(ByVal wsCase As Worksheet, ByVal wsLevel As Worksheet, _
                                  ByVal lngBegRow As Long, ByVal lngEndRow As Long, _
-                                 ByRef lngSkipped As Long) As Long
+                                 ByVal blnLast As Boolean, ByRef lngSkipped As Long, _
+                                 ByRef strLeft As String) As Long
 
     ' --- CONSTANTS (local to function) ---
     Const PROC_NAME As String = "CopyLevelShapes"
@@ -991,26 +1001,35 @@ Private Function CopyLevelShapes(ByVal wsCase As Worksheet, ByVal wsLevel As Wor
     Dim lngCount  As Long
     Dim lngBefore As Long
     Dim lngFound  As Long
+    Dim lngRow    As Long
 
     On Error GoTo ErrHandler
 
     lngSkipped = 0
+    strLeft = vbNullString
 
     ' Over the cap, none are copied: they are a game board, not an explanatory picture (GitHub #14).
-    lngFound = CountLevelShapes(wsCase, lngBegRow, lngEndRow)
+    For Each shp In wsCase.Shapes
+        If OwnsShape(shp, wsCase, lngBegRow, lngEndRow, blnLast) Then lngFound = lngFound + 1
+    Next shp
     If lngFound > m_MAX_LEVEL_SHAPES Then
         lngSkipped = lngFound
+        strLeft = lngFound & " (over " & m_MAX_LEVEL_SHAPES & ")"
         GoTo Cleanup
     End If
 
     For Each shp In wsCase.Shapes
-        If Not IsLevelShape(shp, lngBegRow, lngEndRow) Then
+        If Not OwnsShape(shp, wsCase, lngBegRow, lngEndRow, blnLast) Then
             ' Not this level's.
         ElseIf OverInputCells(shp, wsLevel, lngBegRow) Then
             ' Covers the level's inputs: it would hide what the solver types (GitHub #14).
             lngSkipped = lngSkipped + 1
+            strLeft = strLeft & ", " & shp.Name & " (over inputs)"
         Else
-            Set rngAnchor = wsLevel.Cells(shp.TopLeftCell.Row - lngBegRow + 1, shp.TopLeftCell.Column)
+            ' A picture starting above the level's heading (GitHub #37) goes on row 1.
+            lngRow = shp.TopLeftCell.Row - lngBegRow + 1
+            If lngRow < 1 Then lngRow = 1
+            Set rngAnchor = wsLevel.Cells(lngRow, shp.TopLeftCell.Column)
             lngBefore = wsLevel.Shapes.Count
             ' A shape that will not copy (linked to a file, protected) must not stop the level.
             On Error Resume Next
@@ -1021,10 +1040,13 @@ Private Function CopyLevelShapes(ByVal wsCase As Worksheet, ByVal wsLevel As Wor
             Else
                 If LogError(PROC_NAME, Err.Number, shp.Name & " not copied: " & Err.Description) Then m_blnLogWritten = True
                 Err.Clear
+                lngSkipped = lngSkipped + 1
+                strLeft = strLeft & ", " & shp.Name & " (would not copy)"
             End If
             On Error GoTo ErrHandler
         End If
     Next shp
+    If Left$(strLeft, 2) = ", " Then strLeft = Mid$(strLeft, 3)
 
 Cleanup:
     On Error Resume Next
@@ -1066,13 +1088,20 @@ End Function
 '          inputs. A shape that cannot say where it sits counts as not over them. Never raises.
 Private Function OverInputCells(ByVal shp As Shape, ByVal wsLevel As Worksheet, ByVal lngBegRow As Long) As Boolean
 
-    Dim rngUnder As Range
-    Dim rngCell  As Range
+    Dim rngUnder  As Range
+    Dim rngCell   As Range
+    Dim lngTop    As Long
+    Dim lngBottom As Long
 
     On Error GoTo ErrHandler
 
-    Set rngUnder = wsLevel.Range(wsLevel.Cells(shp.TopLeftCell.Row - lngBegRow + 1, shp.TopLeftCell.Column), _
-                                 wsLevel.Cells(shp.BottomRightCell.Row - lngBegRow + 1, shp.BottomRightCell.Column))
+    ' A shape starting above the level's first row (GitHub #37) is measured from row 1.
+    lngTop = shp.TopLeftCell.Row - lngBegRow + 1
+    If lngTop < 1 Then lngTop = 1
+    lngBottom = shp.BottomRightCell.Row - lngBegRow + 1
+    If lngBottom < lngTop Then lngBottom = lngTop
+    Set rngUnder = wsLevel.Range(wsLevel.Cells(lngTop, shp.TopLeftCell.Column), _
+                                 wsLevel.Cells(lngBottom, shp.BottomRightCell.Column))
     For Each rngCell In rngUnder.Cells
         If rngCell.Interior.Color = m_INPUT_FILL Then
             OverInputCells = True
@@ -1108,6 +1137,70 @@ Cleanup:
 ErrHandler:
     If m_DEBUG_MODE Then Stop: Resume
     IsLevelShape = False
+    Resume Cleanup
+End Function
+
+' Purpose: True when the shape belongs to the level in rows lngBegRow..lngEndRow of WS: its vertical midpoint
+'          lies in those rows (GitHub #37). Levels are contiguous, so every shape below the first level's
+'          heading belongs to exactly one level, and a picture spanning two levels goes to the one holding
+'          most of it. blnLast: the last level also owns anything below its last row. A cell comment's box
+'          (msoComment) is never copied. A shape that cannot say where it sits belongs to none. Never raises.
+Private Function OwnsShape(ByVal shp As Shape, ByVal ws As Worksheet, ByVal lngBegRow As Long, _
+                           ByVal lngEndRow As Long, ByVal blnLast As Boolean) As Boolean
+
+    ' --- CONSTANTS (local to function) ---
+    Const MSO_COMMENT As Long = 4
+
+    Dim dblMid As Double
+
+    On Error GoTo ErrHandler
+
+    If shp.Type = MSO_COMMENT Then GoTo Cleanup
+    dblMid = shp.Top + shp.Height / 2
+    If dblMid < ws.Rows(lngBegRow).Top Then GoTo Cleanup
+    If blnLast Then
+        OwnsShape = True
+    Else
+        OwnsShape = (dblMid < ws.Rows(lngEndRow + 1).Top)
+    End If
+
+Cleanup:
+    Exit Function
+
+ErrHandler:
+    If m_DEBUG_MODE Then Stop: Resume
+    OwnsShape = False
+    Resume Cleanup
+End Function
+
+' Purpose: The names of the shapes on WS that reach into the first level (row lngFirstRow or below) but whose
+'          midpoint is above it, so OwnsShape gives them to no level (GitHub #37: named, not dropped silently).
+'          Comma-separated; "" for none. Never raises.
+Private Function ShapesAboveFirstLevel(ByVal ws As Worksheet, ByVal lngFirstRow As Long) As String
+
+    ' --- CONSTANTS (local to function) ---
+    Const MSO_COMMENT As Long = 4
+
+    Dim shp     As Shape
+    Dim strList As String
+
+    On Error GoTo ErrHandler
+
+    For Each shp In ws.Shapes
+        If shp.Type <> MSO_COMMENT Then
+            If shp.BottomRightCell.Row >= lngFirstRow Then
+                If shp.Top + shp.Height / 2 < ws.Rows(lngFirstRow).Top Then strList = strList & ", " & shp.Name
+            End If
+        End If
+    Next shp
+    If Len(strList) > 0 Then ShapesAboveFirstLevel = Mid$(strList, 3)
+
+Cleanup:
+    Exit Function
+
+ErrHandler:
+    If m_DEBUG_MODE Then Stop: Resume
+    ShapesAboveFirstLevel = vbNullString
     Resume Cleanup
 End Function
 
@@ -1155,6 +1248,8 @@ Public Sub CreateLevelSheets()
     Dim lngShapes As Long
     Dim lngSkipped As Long
     Dim strSkipped As String
+    Dim strLeft As String
+    Dim strAbove As String
     Dim blnObjects As Boolean
     Dim blnObjSaved As Boolean
     Dim blnInit As Boolean
@@ -1311,20 +1406,24 @@ Public Sub CreateLevelSheets()
         ' Shapes (GitHub #10, Jaq, 2026-10-11: every level's explanatory picture was left behind on
         ' the case sheet). The row copy brings no shapes across and anything it did bring is dropped
         ' - counting backwards, because deleting inside For Each skips every other shape - then every
-        ' shape lying WHOLLY inside the level's rows is copied over at the same place.
+        ' shape the level owns (midpoint in its rows, GitHub #37) is copied over at the same place.
         For lngShape = wsNew.Shapes.Count To 1 Step -1
             wsNew.Shapes(lngShape).Delete
         Next lngShape
-        lngShapes = CopyLevelShapes(ws, wsNew, lngBegRow, lngEndRow, lngSkipped)
+        lngShapes = CopyLevelShapes(ws, wsNew, lngBegRow, lngEndRow, (lngCurr = lngLevels), lngSkipped, strLeft)
         If lngShapes > 0 Then
             m_strSetupInfo = Trim$(m_strSetupInfo & " " & wsNew.Name & ": " & lngShapes & " image(s).")
         End If
-        If lngSkipped > 0 Then strSkipped = strSkipped & ", " & wsNew.Name & " " & lngSkipped
+        If lngSkipped > 0 Then strSkipped = strSkipped & "; " & wsNew.Name & " " & strLeft
 
     Next lngCurr
 
+    ' A shape reaching into the first level from above it is the intro's, not a level's: named, not dropped silently.
+    strAbove = ShapesAboveFirstLevel(ws, colLRows(1))
+    If Len(strAbove) > 0 Then strSkipped = strSkipped & "; above L01: " & strAbove
     If Len(strSkipped) > 0 Then
-        m_strSetupInfo = Trim$(m_strSetupInfo & " Images left on the case sheet: " & Mid$(strSkipped, 3) & ".")
+        strSkipped = "Images left on the case sheet: " & Mid$(strSkipped, 3) & "."
+        m_strSetupInfo = Trim$(m_strSetupInfo & " " & strSkipped)
     End If
 
 Cleanup:
@@ -1336,6 +1435,7 @@ Cleanup:
         Application.StatusBar = Left$(PROC_NAME & " failed - " & strErr, m_MAX_STATUS)
     Else
         Application.Calculate
+        If Len(strSkipped) > 0 Then Application.StatusBar = Left$(strSkipped, m_MAX_STATUS)
     End If
     Exit Sub
 
@@ -1795,7 +1895,7 @@ Public Function BuildDataTable(ByVal rngTarget As Range, Optional ByVal rngExamp
                                                      ws.Cells(rngTarget.Row + 2, rngTarget.Column + 1)))
     Set rngWritten = AddToRange(rngWritten, ws.Cells(rngTarget.Row + 3, rngTarget.Column + 1))
     ws.Cells(rngTarget.Row + 3, rngTarget.Column + 1).value = "ANSWER"
-    ws.Cells(rngTarget.Row + 3, rngTarget.Column + 1).Interior.ColorIndex = 4
+    ws.Cells(rngTarget.Row + 3, rngTarget.Column + 1).Interior.Color = modDataTable.g_ANSWER_GREEN
 
     'example check, in the two free rows just above the table (Jaq, 2026-09-14):
     '   Expected | the example's own answer from the Answer column
@@ -1998,7 +2098,8 @@ Public Sub CreateCaseInputsSheet(Optional ByVal strDetailed As String = "")
     With ActiveWindow
         If .FreezePanes Then .FreezePanes = False
         .SplitColumn = 3            ' Game and Level stay in view
-        .SplitRow = 2
+        ' The detailed sheet's header sits below the slicer band (GitHub #39): band and header stay in view.
+        If booDetailed Then .SplitRow = m_CI_HDR_ROW Else .SplitRow = 2
         .FreezePanes = True
     End With
     If Not booDetailed Then
@@ -2032,8 +2133,8 @@ End Sub
 Private Sub DetailedInputs(ByVal ws As Worksheet, ByVal wsNew As Worksheet)
 
     ' --- CONSTANTS (local to function) ---
-    Const HDR_OUT_ROW   As Long = 2     ' headers written from column C on this row
-    Const FIRST_OUT_ROW As Long = 3     ' game rows from here, game # in column B
+    Const HDR_OUT_ROW   As Long = m_CI_HDR_ROW          ' headers written from column B on this row (#39: below the slicers)
+    Const FIRST_OUT_ROW As Long = m_CI_HDR_ROW + 1      ' game rows from here, game # in column B
 
     Dim rngLast As Range
     Dim varData As Variant
@@ -2063,6 +2164,13 @@ Private Sub DetailedInputs(ByVal ws As Worksheet, ByVal wsNew As Worksheet)
     Dim lngScan As Long
     Dim lngLevelCol As Long         ' this level's "Level" column on the case sheet, 0 if none
     Dim varLevel As Variant         ' the level written for the current game (Empty if none)
+    Dim varAllFormulas As Variant   ' the whole block's formulas, one read (GitHub #36)
+    Dim blnGameVal() As Boolean     ' per column: one of this level's games has a typed value there
+    Dim blnExVal As Boolean         ' the example row has a typed value in this column
+    Dim lngExFirst As Long          ' the first column the example has a typed value in
+    Dim lngBlankHdr As Long         ' header-less input columns named so far (#39)
+    Dim lngGame As Long
+    Dim strGameB As String
 
     ' Last row: column B's last row, or the last cell with content if that is lower (the final
     ' game's extra rows can sit below the last game number). Find, not UsedRange, which
@@ -2085,6 +2193,8 @@ Private Sub DetailedInputs(ByVal ws As Worksheet, ByVal wsNew As Worksheet)
     ' One read of the whole block. .Value, not .Value2, on purpose: this sheet is a human-readable
     ' view of the inputs, so a date should read as a date rather than a serial number.
     varData = ws.Range(ws.Cells(1, 1), ws.Cells(lngEndRow, lngEndCol)).value
+    ' A spilled cell's Formula is "", so "typed value" = a formula text that is not empty and not "=...".
+    varAllFormulas = ws.Range(ws.Cells(1, 1), ws.Cells(lngEndRow, lngEndCol)).Formula
     ReDim varOut(1 To lngEndRow, 1 To lngEndCol)
     ReDim varHdrOut(1 To 1, 1 To lngEndCol)
     lngInc = 0
@@ -2149,6 +2259,25 @@ Private Sub DetailedInputs(ByVal ws As Worksheet, ByVal wsNew As Worksheet)
             If lngInc > 0 Then ReDim lngIncCols(1 To lngInc)
             ' formulas for this one row only - example inputs that are formulas are not inputs
             varFormulas = ws.Range(ws.Cells(lngRow, 1), ws.Cells(lngRow, lngEndCol)).Formula
+            ' GitHub #36 (Fabian Sjoblom, It's Probably a Crab L5): an example can leave an input blank that the
+            ' games use, and the column was dropped for every game. As in Create Data Table (#15): a column is an
+            ' input when the example OR any of this level's games has a typed value in it. The games are the
+            ' numbered rows below the example, up to the next example label or other text in column B.
+            ReDim blnGameVal(1 To lngEndCol)
+            For lngGame = lngRow + 1 To lngEndRow
+                strGameB = Trim$(Replace(SafeText(varData(lngGame, 2)), Chr$(160), " "))
+                If Len(strGameB) > 0 Then
+                    If Not IsNumeric(strGameB) Then Exit For
+                    ' Right of the Answer column and the Score column after it only (as LevelInputColumns): the
+                    ' preamble and an answer file's check marks are typed values on every game row.
+                    For lngScan = lngHdrAnsCol + 2 To lngEndCol
+                        If TypedValue(varData(lngGame, lngScan), varAllFormulas(lngGame, lngScan)) Then
+                            blnGameVal(lngScan) = True
+                        End If
+                    Next lngScan
+                End If
+            Next lngGame
+            lngExFirst = 0
             For lngCol = 3 To lngEndCol
                 strHdr = SafeText(varData(lngHdrRow, lngCol))
                 strCV = SafeText(varData(lngRow, lngCol))
@@ -2163,8 +2292,9 @@ Private Sub DetailedInputs(ByVal ws As Worksheet, ByVal wsNew As Worksheet)
                 If IsLabel(strHdr, "Level") Or IsLabel(strHdr, "Points") Or IsLabel(strHdr, "Answer") Then
                     If lngHdrAnsCol = 0 Or lngCol <= lngHdrAnsCol Then booSkip = True
                 End If
-                If strCV <> "" And Left$(SafeText(varFormulas(1, lngCol)), 1) <> "=" _
-                   And Not booSkip Then
+                blnExVal = (strCV <> "" And Left$(SafeText(varFormulas(1, lngCol)), 1) <> "=")
+                If blnExVal And Not booSkip And lngExFirst = 0 Then lngExFirst = lngCol
+                If (blnExVal Or blnGameVal(lngCol)) And Not booSkip Then
                     ' find the current header match and update the column to output from
                     booHdr = False
                     For lngHdr = 1 To lngInc
@@ -2200,12 +2330,9 @@ Private Sub DetailedInputs(ByVal ws As Worksheet, ByVal wsNew As Worksheet)
             ' tested, so text further right that happens to share the rows (a legend or board
             ' table) cannot make a single-row level look multi-row. Games of this level may then
             ' carry up to that many extra rows. Single-row levels stop on the first check.
-            lngFirstCol = 0
-            For lngHdr = 1 To lngInc
-                If lngIncCols(lngHdr) <> 0 Then
-                    If lngFirstCol = 0 Or lngIncCols(lngHdr) < lngFirstCol Then lngFirstCol = lngIncCols(lngHdr)
-                End If
-            Next lngHdr
+            ' The first column THE EXAMPLE fills, as before #36: a column only a game fills is blank on the
+            ' example's extra rows too, so it would make every multi-row level look single-row.
+            lngFirstCol = lngExFirst
             lngExCont = 0
             If lngFirstCol > 0 Then
                 Do While lngRow + lngExCont < lngEndRow
@@ -2241,15 +2368,234 @@ Private Sub DetailedInputs(ByVal ws As Worksheet, ByVal wsNew As Worksheet)
 
     ' One write each for the headers and the game rows: Game in B, Level in C, inputs from D.
     wsNew.Cells(HDR_OUT_ROW, 2).Resize(1, 2).value = Array("Game", "Level")
+    ' A header-less input column reads "Input 1", "Input 2"... across the sheet (Jaq, 13 Dec): an Excel table needs a
+    ' header in every column (#39), and what a case leaves blank (cards 2 to 52 under one "Card", say) cannot be named
+    ' better without guessing.
+    For lngHdr = 1 To lngInc
+        If Len(SafeText(varHdrOut(1, lngHdr))) = 0 Then
+            lngBlankHdr = lngBlankHdr + 1
+            varHdrOut(1, lngHdr) = "Input " & lngBlankHdr
+        End If
+    Next lngHdr
     If lngInc > 0 Then wsNew.Cells(HDR_OUT_ROW, 4).Resize(1, lngInc).value = varHdrOut
     If lngRowOut > 0 Then
         wsNew.Cells(FIRST_OUT_ROW, 2).Resize(lngRowOut, lngInc + 2).value = varOut
-        wsNew.Cells(HDR_OUT_ROW, 2).Resize(lngRowOut + 1, lngInc + 2).AutoFilter
         NameLevelInputs wsNew, varOut, lngRowOut, FIRST_OUT_ROW, lngInc + 2
+        ' A Games column: each game's block of ten (1-10, 11-20, ...), so a slicer picks a question range in two clicks
+        ' (Jaq, 13 Dec: bonuses ask about "questions 101 to 140", nearly always in tens). Right of the inputs and
+        ' outside the level names, so Level Inputs never sees it.
+        wsNew.Cells(HDR_OUT_ROW, lngInc + 4).value = "Games"
+        wsNew.Cells(FIRST_OUT_ROW, lngInc + 4).Resize(lngRowOut, 1).value = GameBlocks(varOut, lngRowOut)
+        ' An Excel table with slicers above it, in place of the plain AutoFilter (GitHub #39).
+        MakeInputsTable wsNew.Cells(HDR_OUT_ROW, 2).Resize(lngRowOut + 1, lngInc + 3)
+        ' The slicers can be switched off in Setup Case Settings (Jaq, 13 Dec); the table and its filters stay.
+        If modSetupSettings.SetupStepOn("CaseInputsSlicers") Then AddInputSlicers wsNew
     End If
     wsNew.UsedRange.Columns.AutoFit
 
 End Sub
+
+' Purpose: GitHub #39 (Jaq, after Jeremy Freelove's stream): the CaseInputs block becomes an Excel table with slicers in
+'          the band above it: Level, Games (the block-of-ten column, its last column: one button per ten questions, so
+'          "questions 101 to 140" is a click and a Shift+click), and each input column with 2 to m_SLICER_MAX_DISTINCT distinct values
+'          (counted from the values just written: a rule, nothing guessed), at most m_MAX_INPUT_SLICERS, left to
+'          right. A slicer Excel refuses (an old file format, say) is logged and skipped; the table and the level
+'          names stand whatever happens, and CaseInputs never fails for a slicer. An input column with no header of
+'          its own ("Input 1", "Input 2"... as DetailedInputs names it) gets no slicer: its caption would say
+'          nothing. Never raises.
+Private Sub AddInputSlicers(ByVal ws As Worksheet)
+
+    ' --- CONSTANTS (local to function) ---
+    Const PROC_NAME As String = "AddInputSlicers"
+    Const GAP       As Double = 6
+    Const BUTTON_W   As Double = 44
+    Const BLOCK_COLS As Long = 20      ' buttons in a row: 200 questions in blocks of ten
+
+    Dim lo          As ListObject
+    Dim rngBlock    As Range
+    Dim varOut      As Variant
+    Dim lngRows     As Long
+    Dim lngWidth    As Long
+    Dim varOrder    As Variant
+    Dim varCol      As Variant
+    Dim lngCol      As Long
+    Dim lngCols     As Long
+    Dim lngDistinct As Long
+    Dim lngInputs   As Long
+    Dim dblLeft     As Double
+    Dim dblTop      As Double
+    Dim dblHeight   As Double
+    Dim dblWidth    As Double
+
+    On Error GoTo ErrHandler
+
+    If ws.ListObjects.Count = 0 Then GoTo Cleanup
+    Set lo = ws.ListObjects(1)
+    If lo.DataBodyRange Is Nothing Then GoTo Cleanup
+    Set rngBlock = lo.Range
+    varOut = lo.DataBodyRange.Value2
+    lngRows = lo.ListRows.Count
+    lngWidth = lo.ListColumns.Count
+    If lngRows = 1 Or lngWidth = 1 Then GoTo Cleanup       ' a single cell is no array: not worth slicing
+    dblTop = ws.Rows(1).Top + GAP
+    dblHeight = ws.Rows(rngBlock.Row).Top - dblTop - GAP
+    dblLeft = ws.Columns(2).Left
+
+    ' Level first, then Games (the last column), each one row of buttons; then the inputs left to right. No slicer on
+    ' Game itself: a button per question was too many to pick a range from (Jaq).
+    varOrder = Array(2, lngWidth)
+    For Each varCol In varOrder
+        lngCol = CLng(varCol)
+        lngCols = DistinctCount(varOut, lngRows, lngCol)
+        If lngCols > BLOCK_COLS Then lngCols = BLOCK_COLS
+        If lngCols < 1 Then lngCols = 1
+        dblWidth = BUTTON_W * lngCols + 20
+        If AddSlicer(ws, lo, lngCol, dblLeft, dblTop, dblWidth, dblHeight, lngCols) Then dblLeft = dblLeft + dblWidth + GAP
+    Next varCol
+    For lngCol = 3 To lngWidth - 1
+        If lngInputs >= m_MAX_INPUT_SLICERS Then Exit For
+        lngDistinct = DistinctCount(varOut, lngRows, lngCol)
+        If lo.ListColumns(lngCol).Name Like "Input #*" Or lo.ListColumns(lngCol).Name Like "Column#*" Then lngDistinct = 0
+        If lngDistinct >= 2 And lngDistinct <= m_SLICER_MAX_DISTINCT Then
+            dblWidth = BUTTON_W * lngDistinct + 20
+            If AddSlicer(ws, lo, lngCol, dblLeft, dblTop, dblWidth, dblHeight, lngDistinct) Then
+                dblLeft = dblLeft + dblWidth + GAP
+                lngInputs = lngInputs + 1
+            End If
+        End If
+    Next lngCol
+
+Cleanup:
+    Exit Sub
+
+ErrHandler:
+    If m_DEBUG_MODE Then Stop: Resume
+    If Err.Number = 18 Then Err.Raise 18
+    If LogError(PROC_NAME, Err.Number, Err.Description) Then m_blnLogWritten = True
+    Resume Cleanup
+End Sub
+
+' Purpose: Each game's block of ten for CaseInputs' Games column (#39): with up to 199 games, game 7 -> "001-010" and 101 ->
+'          "101-110"; padded to the width of the largest block end, because a table slicer sorts its buttons as text
+'          (and refuses the table's own order), so "11-20" would come after "101-110". Text with a leading apostrophe,
+'          or Excel reads "1-10" as a date. "" for a row with no game number. lngRows x 1.
+'          Part of DetailedInputs; no handler of its own, errors propagate to CreateCaseInputsSheet.
+Private Function GameBlocks(ByRef varOut() As Variant, ByVal lngRows As Long) As Variant
+
+    Dim varBlocks() As Variant
+    Dim lngStarts() As Long
+    Dim strGame     As String
+    Dim strPad      As String
+    Dim lngR        As Long
+    Dim lngMaxEnd   As Long
+
+    ReDim varBlocks(1 To lngRows, 1 To 1)
+    ReDim lngStarts(1 To lngRows)
+    For lngR = 1 To lngRows
+        strGame = SafeText(varOut(lngR, 1))
+        If Left$(strGame, 1) = "'" Then strGame = Mid$(strGame, 2)
+        If Len(strGame) > 0 And IsNumeric(strGame) Then
+            lngStarts(lngR) = Int((CDbl(strGame) - 1) / 10) * 10 + 1
+            If lngStarts(lngR) + 9 > lngMaxEnd Then lngMaxEnd = lngStarts(lngR) + 9
+        End If
+    Next lngR
+    strPad = String$(Len(CStr(lngMaxEnd)), "0")
+    For lngR = 1 To lngRows
+        If lngStarts(lngR) > 0 Then
+            varBlocks(lngR, 1) = "'" & Format$(lngStarts(lngR), strPad) & "-" & Format$(lngStarts(lngR) + 9, strPad)
+        Else
+            varBlocks(lngR, 1) = vbNullString
+        End If
+    Next lngR
+    GameBlocks = varBlocks
+End Function
+
+' Purpose: The CaseInputs block as an Excel table (GitHub #39), light style; its slicers come later (AddInputSlicers).
+'          Part of DetailedInputs; no handler of its own, errors propagate to CreateCaseInputsSheet.
+Private Sub MakeInputsTable(ByVal rngBlock As Range)
+
+    Dim lo As ListObject
+
+    Set lo = rngBlock.Worksheet.ListObjects.Add(xlSrcRange, rngBlock, , xlYes)
+    lo.TableStyle = "TableStyleLight1"
+End Sub
+
+' Purpose: One slicer on column lngCol of lo, placed at dblLeft / dblTop, lngCols buttons across. False (logged) when
+'          Excel refuses it. Never raises.
+Private Function AddSlicer(ByVal ws As Worksheet, ByVal lo As ListObject, ByVal lngCol As Long, ByVal dblLeft As Double, _
+                           ByVal dblTop As Double, ByVal dblWidth As Double, ByVal dblHeight As Double, _
+                           ByVal lngCols As Long) As Boolean
+
+    ' --- CONSTANTS (local to function) ---
+    Const PROC_NAME As String = "AddSlicer"
+
+    Dim wbCase  As Workbook
+    Dim scNew   As SlicerCache
+    Dim slNew   As Slicer
+    Dim strStep As String
+
+    On Error GoTo ErrHandler
+
+    ' Through a TYPED Workbook: ws.Parent is late-bound, and SlicerCaches.Add2 called late-bound fails with error 5
+    ' (pywin32 too); early-bound it works (13 Dec).
+    Set wbCase = ws.Parent
+    strStep = "cache"
+    Set scNew = wbCase.SlicerCaches.Add2(lo, lo.ListColumns(lngCol).Name)
+    strStep = "slicer"
+    Set slNew = scNew.Slicers.Add(ws, , , lo.ListColumns(lngCol).Name, dblTop, dblLeft, dblWidth, dblHeight)
+    strStep = "columns"
+    slNew.NumberOfColumns = lngCols
+    AddSlicer = True
+
+Cleanup:
+    Exit Function
+
+ErrHandler:
+    If m_DEBUG_MODE Then Stop: Resume
+    If Err.Number = 18 Then Err.Raise 18
+    If LogError(PROC_NAME, Err.Number, "slicer on " & lo.ListColumns(lngCol).Name & " (" & strStep & "): " & _
+                Err.Description) Then _
+        m_blnLogWritten = True
+    AddSlicer = False
+    Resume Cleanup
+End Function
+
+' Purpose: How many distinct values column lngCol of varOut holds over rows 1..lngRows, a blank counting as one
+'          value and a leading apostrophe ignored. Never raises: 0 on failure.
+Private Function DistinctCount(ByVal varOut As Variant, ByVal lngRows As Long, ByVal lngCol As Long) As Long
+
+    Dim dicSeen As Object
+    Dim lngR    As Long
+    Dim strVal  As String
+
+    On Error GoTo ErrHandler
+
+    Set dicSeen = CreateObject("Scripting.Dictionary")
+    For lngR = 1 To lngRows
+        strVal = SafeText(varOut(lngR, lngCol))
+        If Left$(strVal, 1) = "'" Then strVal = Mid$(strVal, 2)
+        dicSeen(strVal) = True
+    Next lngR
+    DistinctCount = dicSeen.Count
+
+Cleanup:
+    Exit Function
+
+ErrHandler:
+    If m_DEBUG_MODE Then Stop: Resume
+    DistinctCount = 0
+    Resume Cleanup
+End Function
+
+' Purpose: True for a cell holding a typed value: not empty, not an error, and its formula text neither empty
+'          (a spilled cell) nor a formula ("=..."). GitHub #36. Part of DetailedInputs; never raises.
+Private Function TypedValue(ByVal varValue As Variant, ByVal varFormula As Variant) As Boolean
+    If IsError(varValue) Then Exit Function
+    If Len(SafeText(varValue)) = 0 Then Exit Function
+    If IsError(varFormula) Then Exit Function
+    If Len(CStr(varFormula)) = 0 Then Exit Function
+    TypedValue = (Left$(CStr(varFormula), 1) <> "=")
+End Function
 
 ' Purpose: One workbook-level name per level on the CaseInputs sheet - L01_Inputs, L02_Inputs, ... -
 '          covering that level's rows from Game (column B) to the last column THAT LEVEL uses, so a
@@ -4207,55 +4553,4 @@ ErrHandler:
     If m_DEBUG_MODE Then Stop: Resume
     SafeText = vbNullString
 End Function
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
